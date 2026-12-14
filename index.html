@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Hablar</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+  html, body { height: 100%; overflow: hidden; background: #000; font-family: system-ui, sans-serif; touch-action: none; }
+  #pantalla {
+    position: fixed; inset: 0;
+    display: flex; flex-direction: column; justify-content: center;
+    /* Contenido cargado a la izquierda: no ve el lado derecho */
+    align-items: flex-start; padding-left: 6vw; padding-right: 20vw;
+    color: #fff; transition: background-color .15s;
+  }
+  #ruta { font-size: 7vw; font-weight: 700; opacity: .75; min-height: 9vw; text-transform: uppercase; }
+  #icono { font-size: 34vw; line-height: 1.05; }
+  #palabra { font-size: 13vw; font-weight: 900; line-height: 1.05; text-transform: uppercase; margin-top: 2vh; word-break: break-word; }
+  #pantalla.elegido { animation: parpadeo .4s 4; }
+  @keyframes parpadeo { 50% { filter: brightness(1.8); } }
+</style>
+</head>
+<body>
+<div id="pantalla"><div id="ruta"></div><div id="icono">👆</div><div id="palabra">Toca</div></div>
+
+<script>
+/* ===================== CONFIGURACIÓN ===================== */
+const CONFIG = {
+  msPorCategoria: 2500,     // velocidad del primer nivel (categorías y atajos)
+  msPorOpcion: 2500,        // velocidad dentro de una categoría
+  vueltasMaximas: 2,        // vueltas sin elegir antes de volver a reposo
+  msAntirrebote: 350,       // ignora toques demasiado seguidos (temblor)
+  msMantenerAyuda: 3000,    // mantener presionado = ayuda (en cualquier nivel)
+  velocidadVoz: 0.85,
+  repeticionesAlElegir: 2,
+};
+
+/* Atajos: aparecen primero, se eligen con un solo toque. Ajustar según lo que más pida. */
+const ATAJOS = [];
+
+/* Categorías: cada una con su color y su tono, para reconocerlas sin escuchar todo */
+const CATEGORIAS = [
+  { palabra: 'Necesito', icono: '🙏', color: '#0a7d8c', tono: 520, opciones: [
+    { palabra: 'Agua',                  icono: '💧', color: '#0050ff', frase: 'Quiero agua' },
+    { palabra: 'Comida',                icono: '🍽️', color: '#ff8c00', frase: 'Tengo hambre' },
+    { palabra: 'Baño',                  icono: '🚽', color: '#00a000', frase: 'Necesito ir al baño' },
+    { palabra: 'Crema en las piernas',  icono: '🧴', color: '#e0007a', frase: 'Necesito crema en las piernas' },
+  ]},
+  { palabra: 'Me siento', icono: '🫀', color: '#b00020', tono: 660, opciones: [
+    { palabra: 'Dolor',    icono: '🤕', color: '#d00000', frase: 'Me duele algo' },
+    { palabra: 'Frío',     icono: '🥶', color: '#0090ff', frase: 'Tengo frío' },
+    { palabra: 'Calor',    icono: '🥵', color: '#ff5a00', frase: 'Tengo calor' },
+    { palabra: 'Incómodo', icono: '😣', color: '#8a5a00', frase: 'Estoy incómodo' },
+    { palabra: 'Cansado',  icono: '😴', color: '#5a3cc8', frase: 'Estoy cansado' },
+  ]},
+  { palabra: 'Personas', icono: '👥', color: '#7a00b0', tono: 800, opciones: [
+    { palabra: 'Gretty',    icono: '👩', color: '#c000c0', frase: 'Llamen a Gretty' },
+    { palabra: 'María',     icono: '👩', color: '#0060d0', frase: 'Llamen a María' },
+    { palabra: 'Enfermera', icono: '👩‍⚕️', color: '#009080', frase: 'Llamen a la enfermera' },
+    { palabra: 'Maritza',   icono: '👩', color: '#d05000', frase: 'Llamen a Maritza' },
+  ]},
+  { palabra: 'Quiero', icono: '⭐', color: '#c07000', tono: 960, opciones: [
+    { palabra: 'Acostarme',  icono: '🛏️', color: '#3050c0', frase: 'Quiero acostarme' },
+    { palabra: 'Sentarme',   icono: '🪑', color: '#8a5a00', frase: 'Quiero sentarme' },
+    { palabra: 'Televisión', icono: '📺', color: '#202020', frase: 'Quiero ver televisión' },
+    { palabra: 'Música',     icono: '🎵', color: '#c00070', frase: 'Quiero escuchar música' },
+    { palabra: 'Salir',      icono: '🚪', color: '#008000', frase: 'Quiero salir' },
+  ]},
+];
+
+/* Último del primer nivel: para todo lo que no está, que le pregunten con sí / no */
+const OTRA_COSA = { palabra: 'Otra cosa', icono: '❓', color: '#505050', frase: 'Quiero decir otra cosa. Pregúntenme.' };
+
+const AYUDA = { palabra: 'Ayuda', icono: '🔔', color: '#ffd000', frase: '¡Vengan, por favor!', alarma: true };
+/* ========================================================= */
+
+const NIVEL_RAIZ = [...ATAJOS, ...CATEGORIAS, OTRA_COSA];
+
+const $p = document.getElementById('pantalla');
+const $r = document.getElementById('ruta');
+const $i = document.getElementById('icono');
+const $w = document.getElementById('palabra');
+
+/* ---------- Voz ---------- */
+let voz = null;
+const PREFERENCIA_VOZ = ['es-VE', 'es-US', 'es-419', 'es-MX', 'es-CO'];   // en este orden
+function cargarVoz() {
+  const vs = speechSynthesis.getVoices();
+  const norm = l => l.replace('_', '-').toLowerCase();
+  // Primero voces instaladas en el teléfono (funcionan sin internet), luego las de red
+  for (const local of [true, false]) {
+    for (const p of PREFERENCIA_VOZ) {
+      const v = vs.find(v => v.localService === local && norm(v.lang) === p.toLowerCase());
+      if (v) { voz = v; return; }
+    }
+    const v = vs.find(v => v.localService === local && /^es/i.test(v.lang));
+    if (v) { voz = v; return; }
+  }
+  voz = null;
+}
+speechSynthesis.onvoiceschanged = cargarVoz; cargarVoz();
+
+function decir(texto, veces = 1) {
+  speechSynthesis.cancel();
+  for (let k = 0; k < veces; k++) {
+    const u = new SpeechSynthesisUtterance(texto);
+    u.lang = voz ? voz.lang : 'es-ES'; if (voz) u.voice = voz;
+    u.rate = CONFIG.velocidadVoz; u.volume = 1;
+    speechSynthesis.speak(u);
+  }
+}
+
+/* ---------- Sonidos ---------- */
+let audioCtx = null;
+function audio() {
+  audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === 'suspended') audioCtx.resume();   // Android lo suspende al ir a segundo plano
+  return audioCtx;
+}
+function pitido(freq = 880, ms = 120, vol = 0.3, retraso = 0) {
+  audio();
+  const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+  const t0 = audioCtx.currentTime + retraso;
+  o.frequency.value = freq; g.gain.value = vol;
+  o.connect(g).connect(audioCtx.destination);
+  o.start(t0); o.stop(t0 + ms / 1000);
+}
+function alarma() { for (let k = 0; k < 6; k++) pitido(k % 2 ? 1200 : 900, 250, 0.6, k * 0.3); }
+function entrarCategoria(tono) { pitido(tono, 90, 0.35); pitido(tono * 1.5, 140, 0.35, 0.12); }
+function vibrar(p) { if (navigator.vibrate) navigator.vibrate(p); }
+
+/* ---------- Pantalla ---------- */
+function textoSobre(hex) {
+  const n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+  return (0.299 * r + 0.587 * g + 0.114 * b) > 160 ? '#000' : '#fff';
+}
+function mostrar(op, ruta = '') {
+  $p.classList.remove('elegido');
+  if (!op) { $p.style.background = '#000'; $p.style.color = '#fff'; $r.textContent = ''; $i.textContent = '👆'; $w.textContent = 'Toca'; return; }
+  $p.style.background = op.color; $p.style.color = textoSobre(op.color);
+  $r.textContent = ruta; $i.textContent = op.icono; $w.textContent = op.palabra;
+}
+
+/* ---------- Barrido en dos niveles ---------- */
+let lista = null, categoria = null, idx = -1, vueltas = 0, timer = null;
+
+function iniciar(nuevaLista, cat) {
+  clearTimeout(timer);
+  lista = nuevaLista; categoria = cat; idx = -1; vueltas = 0;
+  timer = setTimeout(avanzar, cat ? 450 : 0);   // pequeña pausa tras el tono de entrada
+}
+function avanzar() {
+  idx++;
+  if (idx >= lista.length) { idx = 0; vueltas++; }
+  if (vueltas >= CONFIG.vueltasMaximas) { reposo(); return; }   // vuelve solo al inicio
+  const op = lista[idx];
+  mostrar(op, categoria ? categoria.palabra : '');
+  if (op.opciones) pitido(op.tono, 110, 0.3);    // cada categoría suena distinto
+  decir(op.palabra);
+  timer = setTimeout(avanzar, categoria ? CONFIG.msPorOpcion : CONFIG.msPorCategoria);
+}
+function reposo() { clearTimeout(timer); timer = null; lista = null; categoria = null; idx = -1; mostrar(null); }
+
+/* Se elige lo que estaba en pantalla AL APOYAR el dedo (aunque cuente al soltar):
+   si tarda en levantar la mano y el barrido avanzó, no se elige la opción siguiente. */
+let alApoyar = null;   // null = estaba en reposo; si no, { op, cat }
+function toque() {
+  if (!alApoyar) { pitido(660); iniciar(NIVEL_RAIZ, null); return; }
+  const { op, cat } = alApoyar;
+  if (!op) return;                               // tocó durante la pausa de entrada
+  if (op.opciones) { vibrar(80); entrarCategoria(op.tono); iniciar(op.opciones, op); }
+  else elegir(op, cat ? cat.palabra : '');
+}
+
+let bloqueadoHasta = 0;
+function elegir(op, ruta = '') {
+  clearTimeout(timer); timer = null; lista = null; categoria = null; idx = -1;
+  mostrar(op, ruta);
+  void $p.offsetWidth; $p.classList.add('elegido');
+  vibrar([200, 100, 200]);
+  if (op.alarma) alarma();
+  clearTimeout(timerFrase);
+  timerFrase = setTimeout(() => decir(op.frase, CONFIG.repeticionesAlElegir), op.alarma ? 1900 : 0);
+  bloqueadoHasta = Date.now() + 4000;            // evita que un toque extra cambie el mensaje
+  clearTimeout(timerReposo);
+  timerReposo = setTimeout(() => { if (timer === null) mostrar(null); }, 8000);
+}
+let timerReposo = null, timerFrase = null;
+
+/* ---------- Entrada: toque al soltar, pulsación larga = Ayuda ---------- */
+let ultimoToque = 0, presionando = false, timerAyuda = null, ayudaDisparada = false, ayudaSinSonido = false;
+
+$p.addEventListener('pointerdown', e => {
+  e.preventDefault();
+  if (!e.isPrimary) return;                      // ignora la palma / segundo dedo
+  pedirPantallaEncendida();
+  if (audioCtx) audio();                         // reanuda el audio si Android lo suspendió
+  alApoyar = timer === null ? null : { op: lista[idx], cat: categoria };
+  presionando = true; ayudaDisparada = false;
+  clearTimeout(timerAyuda);
+  timerAyuda = setTimeout(() => {
+    ayudaDisparada = true;
+    bloqueadoHasta = 0;                          // la ayuda nunca queda bloqueada
+    /* Si nadie ha tocado la app desde que se abrió, Chrome bloquea sonido, voz y
+       vibración hasta que el dedo se suelte. En ese caso se repite al soltar. */
+    ayudaSinSonido = !!(navigator.userActivation && !navigator.userActivation.hasBeenActive);
+    elegir(AYUDA);
+  }, CONFIG.msMantenerAyuda);
+});
+function soltar(e) {
+  if (!presionando || !e.isPrimary) return;
+  presionando = false; clearTimeout(timerAyuda);
+  if (ayudaDisparada) {                          // fue pulsación larga, no toque
+    if (ayudaSinSonido) { ayudaSinSonido = false; elegir(AYUDA); }
+    return;
+  }
+  const ahora = Date.now();
+  if (ahora - ultimoToque < CONFIG.msAntirrebote || ahora < bloqueadoHasta) return;
+  ultimoToque = ahora;
+  toque();
+}
+$p.addEventListener('pointerup', soltar);
+$p.addEventListener('pointercancel', e => { if (!e.isPrimary) return; presionando = false; clearTimeout(timerAyuda); });
+document.addEventListener('contextmenu', e => e.preventDefault());
+
+/* ---------- Mantener pantalla encendida ---------- */
+let wakeLock = null;
+async function pedirPantallaEncendida() {
+  try { if ('wakeLock' in navigator && !wakeLock) { wakeLock = await navigator.wakeLock.request('screen'); wakeLock.onrelease = () => wakeLock = null; } } catch (_) {}
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') pedirPantallaEncendida(); });
+pedirPantallaEncendida();                        // también al abrir, sin esperar un toque
+
+/* ---------- PWA: funciona sin internet una vez abierta ---------- */
+// Pide que el navegador no borre la copia guardada si falta espacio
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
+
+/* Ajustes rápidos por URL para probar: ?cat=2000&op=4000 */
+const q = new URLSearchParams(location.search);
+if (q.get('cat')) CONFIG.msPorCategoria = +q.get('cat');
+if (q.get('op'))  CONFIG.msPorOpcion   = +q.get('op');
+</script>
+</body>
+</html>
