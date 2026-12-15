@@ -35,8 +35,8 @@
   @keyframes parpadeo { 50% { filter: brightness(1.8); } }
   [hidden] { display: none !important; }
   /* Señal visual de que la app está sonando (voz o pitidos): para quien no oye o no sabe si suena.
-     Abajo a la izquierda: arriba taparía la categoría y el lado derecho el abuelo no lo ve. */
-  #sonido { position: fixed; left: 3vmin; bottom: 3vmin; width: clamp(3.2rem, 15vmin, 7rem); aspect-ratio: 1;
+     Arriba a la derecha: es para quien acompaña o no oye (el abuelo no ve ese lado). */
+  #sonido { position: fixed; right: 3vmin; top: 3vmin; width: clamp(3.2rem, 15vmin, 7rem); aspect-ratio: 1;
             border-radius: 50%; background: #0050d0; border: clamp(3px, .9vmin, 6px) solid #fff; color: #fff;
             padding: 2.6vmin; z-index: 10; pointer-events: none; box-shadow: 0 0 0 2px rgba(0,0,0,.35); }
   #sonido svg { display: block; width: 100%; height: 100%; }
@@ -47,7 +47,8 @@
   /* ----- Cuadrícula ----- */
   #cuadricula { position: fixed; inset: 0; background: #111; color: #fff; display: flex; flex-direction: column;
                 padding: 2.5vmin; gap: 2.5vmin; }
-  #cuadricula .titulo { font-weight: 800; font-size: clamp(1.1rem, 5.5vmin, 2.4rem); padding: 1vmin 1.5vmin 0; }
+  #cuadricula .titulo { font-weight: 800; font-size: clamp(1.1rem, 5.5vmin, 2.4rem); padding: 1vmin 1.5vmin 0;
+                        padding-right: clamp(3.6rem, 17vmin, 8rem); min-height: clamp(3.2rem, 15vmin, 7rem); display: flex; align-items: center; }
   #cuadricula .celdas { flex: 1; min-height: 0; display: grid; grid-auto-rows: 1fr; gap: 2.5vmin; }
   .celda { border-radius: 4vmin; display: flex; flex-direction: column; align-items: center; justify-content: center;
            gap: 2cqmin; padding: 3cqmin; text-align: center; overflow: hidden; container-type: size; min-height: 0; }
@@ -60,7 +61,8 @@
   /* ----- Pulsaciones ----- */
   #pulsos { position: fixed; inset: 0; background: #111; color: #fff; display: flex; flex-direction: column;
             padding: 3vmin 4vmin; gap: 1.5vmin; }
-  #pulsos .cabeza { display: flex; align-items: center; justify-content: space-between; gap: 3vmin; min-height: 20vmin; }
+  #pulsos .cabeza { display: flex; align-items: center; justify-content: space-between; gap: 3vmin; min-height: 20vmin;
+                   padding-right: clamp(3.6rem, 17vmin, 8rem); }
   #pulsos .titulo { font-size: clamp(1.1rem, 6vmin, 2.6rem); font-weight: 800; text-transform: uppercase; }
   #pulsos .cuenta { font-size: clamp(3rem, 22vmin, 10rem); font-weight: 800; line-height: 1; }
   #pulsos .estado { min-height: 1.3em; font-size: clamp(1rem, 5vmin, 2rem); font-weight: 700; color: #ffd000; }
@@ -73,7 +75,7 @@
   .fila .texto { font-size: clamp(1.1rem, 6.5vmin, 2.8rem); font-weight: 800; line-height: 1.05; }
   .fila.apagada { opacity: .3; }
   .fila.marcada { outline: 1vmin solid #fff; outline-offset: -1vmin; transform: scale(1.02); }
-  #pulsos .pie { font-size: clamp(.85rem, 3.8vmin, 1.4rem); opacity: .75; padding-left: clamp(3.8rem, 17vmin, 8rem); min-height: clamp(3.2rem, 15vmin, 7rem); display: flex; align-items: center; }
+  #pulsos .pie { font-size: clamp(.85rem, 3.8vmin, 1.4rem); opacity: .75; }
 </style>
 </head>
 <body>

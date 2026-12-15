@@ -33,7 +33,7 @@ los tres.
 
 ### Señal de sonido
 
-Mientras la app habla o suena un pitido, aparece abajo a la izquierda un **parlante en un
+Mientras la app habla o suena un pitido, aparece arriba a la derecha un **parlante en un
 círculo azul con borde blanco**, para quien no oye o no sabe si está sonando algo.
 
 ## Cómo se usa (modo barrido)
