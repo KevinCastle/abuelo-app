@@ -86,10 +86,12 @@ un toque).
 
 ---
 
-## Avisos a la familia (Telegram)
+## Avisos a la familia por Telegram (opcional)
 
-Cada vez que elige algo, llega un mensaje a un grupo familiar de Telegram, por ejemplo
-*"💧 Necesito › Agua"* o *"🔔 AYUDA: pidió que vengan"*. El grupo queda como historial.
+La app puede enviar cada elección a un grupo de Telegram, para que la familia sepa qué ha ido
+pidiendo aunque esté lejos, por ejemplo *"💧 Necesito › Agua"* o *"🔔 AYUDA: pidió que vengan"*.
+El grupo queda como historial. **Viene apagado:** sin configurar, la app no envía nada.
+Cada familia usa **su propio bot**, que crea en Telegram; el código no trae ninguno.
 
 - Lo normal llega **sin sonido**. **Ayuda llega con sonido.** No silencien el grupo, porque
   eso también silencia la Ayuda.
@@ -100,8 +102,8 @@ Cada vez que elige algo, llega un mensaje a un grupo familiar de Telegram, por e
 
 ### Configurarlo (una vez)
 
-1. En Telegram, escribe a **@BotFather**, envía `/newbot`, elige un nombre (por ejemplo,
-   "Mi voz del abuelo") y guarda el **token** que te da (algo como `123456:ABC-xyz`).
+1. En Telegram, escribe a **@BotFather**, envía `/newbot`, elige un nombre y un usuario
+   (el usuario debe terminar en `bot`) y guarda el **token** que te da (algo como `123456:ABC-xyz`).
    No lo publiques: con él se puede escribir en el grupo.
 2. Crea el grupo familiar y agrega al bot. Si no aparece al buscarlo, ábrelo con
    `https://t.me/USUARIO_DEL_BOT`, toca su nombre → **⋮** → **Agregar a un grupo**. Si esa opción
@@ -114,6 +116,8 @@ Cada vez que elige algo, llega un mensaje a un grupo familiar de Telegram, por e
    https://kevincastle.github.io/abuelo-app/#bot=TOKEN
    ```
 
+   (Si publicaste tu propia copia, usa tu dirección en lugar de esta.)
+
    La app busca sola el grupo y avisa en el grupo *"✅ Mi voz quedó conectada en este teléfono
    y en el grupo «…»"*. Si algo falla, muestra un mensaje en pantalla (token inválido, grupo
    no encontrado o sin internet); repite el paso 3 y vuelve a abrir el enlace.
@@ -125,6 +129,28 @@ Cada vez que elige algo, llega un mensaje a un grupo familiar de Telegram, por e
 La clave va después de `#`, así que no se envía a GitHub ni queda en el código. La app la
 guarda en el teléfono y la borra de la dirección. Para desconectar: `.../abuelo-app/#bot=no`.
 Si el token se filtra, en @BotFather usa `/revoke` y repite el paso 4 con el token nuevo.
+
+### Cómo funciona
+
+El token es la llave del bot: con él, cualquiera puede enviar mensajes como el bot. Por eso
+no está en el código (el repositorio es público) y se entrega por el enlace.
+
+1. Al abrir el enlace, la app le pregunta a Telegram, con el token, en qué grupo le escribieron
+   al bot, y guarda el token y el grupo **solo en ese teléfono** (`localStorage`).
+2. Cada vez que se elige algo, `elegir()` llama a `avisar()`, que arma el texto y lo pone en
+   una cola en el teléfono. Si no hay token guardado, no hace nada.
+3. `enviarCola()` envía la cola directo del teléfono a Telegram (`sendMessage`), sin
+   servidores intermedios. Si no hay internet, reintenta cada minuto y al volver la conexión.
+
+### Si no funciona
+
+| Síntoma | Causa y solución |
+|---------|------------------|
+| La app dice "el token del bot no es válido" | El token está incompleto o mal copiado. Va entero, con el `:` del medio. |
+| La app dice "no encontré el grupo" | Telegram no le pasó ningún mensaje del grupo al bot. En @BotFather: `/mybots` → tu bot → **Bot Settings** → **Group Privacy** → **Turn off**. Saca al bot del grupo, agrégalo de nuevo, escribe algo en el grupo y abre el enlace otra vez. |
+| `getUpdates` en el navegador da `404 Not Found` | La dirección está mal armada: `bot` va pegado al token, sin espacios, `<>` ni `/` de más: `https://api.telegram.org/bot123456:ABC-xyz/getUpdates`. |
+| `getUpdates` da `"result":[]` | Igual que "no encontré el grupo". Además, Telegram solo guarda los mensajes 24 horas. |
+| No llega el ✅ | Revisa que el teléfono tenga internet. Si se abrió sin conexión, abre el enlace otra vez. |
 
 ## Instalar en el teléfono (Android)
 
