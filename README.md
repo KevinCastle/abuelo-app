@@ -32,7 +32,7 @@ vibra y dice "¡Vengan, por favor!". Nunca queda bloqueada.
 | Necesito   | Agua, Comida, Baño, Crema en las piernas         |
 | Me siento  | Dolor, Frío, Calor, Incómodo, Cansado            |
 | Personas   | Gretty, María, Enfermera, Maritza                |
-| Quiero     | Acostarme, Sentarme, Televisión, Música, Salir   |
+| Quiero     | Acostarme, Sentarme, Subir las piernas, Televisión, Música, Salir |
 | Otra cosa  | Dice "Quiero decir otra cosa. Pregúntenme." para que le pregunten con sí / no |
 
 ---
@@ -126,7 +126,7 @@ https://kevincastle.github.io/abuelo-app/?cat=3000&op=3500
 ## Publicar un cambio
 
 1. Editar `index.html` (o lo que corresponda).
-2. **Subir `VERSION` en [`sw.js`](sw.js)** (`mivoz-v2` → `mivoz-v3`). Si no, el teléfono
+2. **Subir `VERSION` en [`sw.js`](sw.js)** (por ejemplo, `mivoz-v3` → `mivoz-v4`). Si no, el teléfono
    puede seguir mostrando la versión anterior.
 3. Hacer commit y push a `main`. GitHub Pages publica en uno o dos minutos.
 4. En el teléfono, abrir la app **con internet** una vez y luego cerrarla y volver a abrirla.
