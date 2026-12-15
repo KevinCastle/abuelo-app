@@ -6,6 +6,11 @@
 <meta name="theme-color" content="#000000">
 <meta name="mobile-web-app-capable" content="yes">
 <title>Mi voz</title>
+<meta property="og:title" content="Mi voz · Modo barrido">
+<meta property="og:description" content="Toda la pantalla es un botón: la app recorre las opciones y se toca para elegir.">
+<meta property="og:image" content="https://kevincastle.github.io/abuelo-app/icon-512.png">
+<meta property="og:type" content="website">
+<meta name="description" content="Toda la pantalla es un botón: la app recorre las opciones y se toca para elegir.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -313,22 +318,15 @@ if (document.fonts) document.fonts.ready.then(ajustarPalabra);
    barrido:     toda la pantalla es un botón; la app recorre las opciones (para el abuelo).
    pulsaciones: N toques seguidos = opción N, y un toque más para confirmar.
    cuadricula:  cuadros con emoji; se toca directo la opción.
-   El modo sale de: ?modo= en la dirección (accesos directos del ícono) > lo guardado en el
-   teléfono > CONFIG.modoPorDefecto. Si cambias modoPorDefecto y publicas, ese cambio manda
-   sobre lo que se eligió antes en el teléfono (gana lo último que se cambió). */
+   El modo sale de ?modo= en la dirección (accesos directos del ícono y enlaces /pulsaciones/,
+   /cuadricula/). Sin ?modo= abre SIEMPRE en CONFIG.modoPorDefecto: no se guarda nada en el
+   teléfono, así el ícono normal nunca queda en un modo de prueba. */
 const MODOS = ['barrido', 'pulsaciones', 'cuadricula'];
 const q = new URLSearchParams(location.search);
 function elegirModo() {
-  let guardado = null;
-  try { guardado = JSON.parse(localStorage.getItem('mivoz-modo')); } catch (_) {}
+  try { localStorage.removeItem('mivoz-modo'); } catch (_) {}   // versiones anteriores lo guardaban
   const pedido = q.get('modo');
-  if (MODOS.includes(pedido)) {
-    try { localStorage.setItem('mivoz-modo', JSON.stringify({ modo: pedido, base: CONFIG.modoPorDefecto })); } catch (_) {}
-    q.delete('modo');                            // la dirección queda limpia; el modo ya está guardado
-    history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : ''));
-    return pedido;
-  }
-  if (guardado && guardado.base === CONFIG.modoPorDefecto && MODOS.includes(guardado.modo)) return guardado.modo;
+  if (MODOS.includes(pedido)) return pedido;
   return MODOS.includes(CONFIG.modoPorDefecto) ? CONFIG.modoPorDefecto : 'barrido';
 }
 

@@ -24,12 +24,31 @@ los tres.
 
 ### Cambiar de modo
 
+Sin indicar modo, la app abre **siempre** en `modoPorDefecto` (barrido). No guarda en el
+teléfono el último modo usado, así el ícono normal nunca queda en un modo de prueba.
+
 - **En el teléfono:** mantener presionado el ícono de *Mi voz* en la pantalla de inicio y
-  elegir *Barrido*, *Pulsaciones* o *Cuadrícula*. El modo queda guardado.
+  elegir *Barrido*, *Pulsaciones* o *Cuadrícula*. Vale solo para esa vez.
 - **A distancia:** cambiar `modoPorDefecto` en `CONFIG` (en `index.html`), subir `VERSION`
-  en `sw.js` y publicar. Cuando el teléfono abra la app con internet, ese cambio manda
-  sobre lo que se haya elegido antes en el teléfono (gana lo último que se cambió).
-- **Para probar:** agregar `?modo=pulsaciones` (o `barrido`, `cuadricula`) a la dirección.
+  en `sw.js` y publicar. Cuando el teléfono abra la app con internet, abre en el modo nuevo.
+- **Para probar o compartir:** usar los enlaces de abajo.
+
+### Enlaces para compartir
+
+Cada enlace muestra en WhatsApp su propio título (*"Mi voz · Modo pulsaciones"*, etc.).
+WhatsApp no ejecuta la app, solo lee el título de la página, por eso cada uno es una página
+aparte que lleva a la app.
+
+| Enlace | Título en WhatsApp | Abre |
+|--------|--------------------|------|
+| `https://kevincastle.github.io/abuelo-app/` | Mi voz · Modo barrido | Barrido |
+| `https://kevincastle.github.io/abuelo-app/pulsaciones/` | Mi voz · Modo pulsaciones | Pulsaciones |
+| `https://kevincastle.github.io/abuelo-app/cuadricula/` | Mi voz · Modo cuadrícula | Cuadrícula |
+| `https://kevincastle.github.io/abuelo-app/conectar/#bot=TOKEN` | Mi voz · Conectar avisos de Telegram | Barrido, y conecta los avisos |
+
+A cualquiera se le puede agregar `#bot=TOKEN` (o `#bot=no`). El título nunca muestra el token:
+lo que va después de `#` no sale del teléfono. WhatsApp guarda la vista previa de cada enlace
+por un tiempo, así que un cambio de título puede tardar en verse.
 
 ### Señal de sonido
 
@@ -113,7 +132,7 @@ Cada familia usa **su propio bot**, que crea en Telegram; el código no trae nin
    WhatsApp a quien esté allá):
 
    ```
-   https://kevincastle.github.io/abuelo-app/#bot=TOKEN
+   https://kevincastle.github.io/abuelo-app/conectar/#bot=TOKEN
    ```
 
    (Si publicaste tu propia copia, usa tu dirección en lugar de esta.)
