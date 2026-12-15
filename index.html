@@ -45,6 +45,7 @@
    ponerlo aquí con su nombre. Luego usar ese nombre en 'icono'. */
 const ICONOS = {
   'armchair': '<path d="M5 11a2 2 0 0 1 2 2v2h10v-2a2 2 0 1 1 4 0v4a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-4a2 2 0 0 1 2 -2"/> <path d="M5 11v-5a3 3 0 0 1 3 -3h8a3 3 0 0 1 3 3v5"/> <path d="M6 19v2"/> <path d="M18 19v2"/>',
+  'arrow-big-left': '<path d="M20 15h-8v3.586a1 1 0 0 1 -1.707 .707l-6.586 -6.586a1 1 0 0 1 0 -1.414l6.586 -6.586a1 1 0 0 1 1.707 .707v3.586h8a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1"/>',
   'arrow-big-up': '<path d="M9 20v-8h-3.586a1 1 0 0 1 -.707 -1.707l6.586 -6.586a1 1 0 0 1 1.414 0l6.586 6.586a1 1 0 0 1 -.707 1.707h-3.586v8a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1"/>',
   'bandage': '<path d="M14 12l0 .01"/> <path d="M10 12l0 .01"/> <path d="M12 10l0 .01"/> <path d="M12 14l0 .01"/> <path d="M4.5 12.5l8 -8a4.94 4.94 0 0 1 7 7l-8 8a4.94 4.94 0 0 1 -7 -7"/>',
   'bed': '<path d="M5 9a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/> <path d="M22 17v-3h-20"/> <path d="M2 8v9"/> <path d="M12 14h10v-2a3 3 0 0 0 -3 -3h-7v5"/>',
@@ -115,6 +116,9 @@ const CATEGORIAS = [
 
 /* Último del primer nivel: para todo lo que no está, que le pregunten con sí / no */
 const OTRA_COSA = { palabra: 'Otra cosa', icono: 'question-mark', color: '#505050', frase: 'Quiero decir otra cosa. Pregúntenme.' };
+
+/* Último paso dentro de cada categoría: vuelve a las categorías sin decir nada */
+const VOLVER = { palabra: 'Volver', icono: 'arrow-big-left', color: '#46505a', volver: true };
 
 const REPOSO = { palabra: 'Toca', icono: 'hand-finger', color: '#000000' };
 
@@ -266,7 +270,8 @@ function toque() {
   if (!alApoyar) { pitido(660); iniciar(NIVEL_RAIZ, null); return; }
   const { op, cat } = alApoyar;
   if (!op) return;                               // tocó durante la pausa de entrada
-  if (op.opciones) { vibrar(80); entrarCategoria(op.tono); iniciar(op.opciones, op); }
+  if (op.opciones) { vibrar(80); entrarCategoria(op.tono); iniciar([...op.opciones, VOLVER], op); }
+  else if (op.volver) { vibrar(80); pitido(700, 90, 0.35); pitido(470, 140, 0.35, 0.12); iniciar(NIVEL_RAIZ, null); }
   else elegir(op, cat ? cat.palabra : '');
 }
 

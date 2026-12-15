@@ -20,7 +20,9 @@ está preguntando. El sí / no lo responde con la cabeza, por eso no está en la
    Arriba de cada opción aparece el nombre de la categoría.
 4. **Tocar** mientras se ve una opción la elige: la pantalla parpadea, el teléfono vibra
    y dice la frase completa 2 veces (por ejemplo, "Quiero agua").
-5. Si pasan **2 vueltas** sin elegir nada, vuelve a reposo. No hay botón de "volver".
+5. El último paso de cada categoría es **Volver** (gris, flecha a la izquierda): al elegirlo
+   regresa a las categorías, por si entró a la que no era.
+6. Si pasan **2 vueltas** sin elegir nada, vuelve a reposo.
 
 **Ayuda:** mantener presionado **3 segundos** en cualquier momento hace sonar una alarma,
 vibra y dice "¡Vengan, por favor!". Nunca queda bloqueada.
@@ -158,6 +160,9 @@ No cambiarlas sin conversarlo: cada una responde a una limitación concreta.
   memoria de trabajo, y los errores son ambiguos.
 - **Dos niveles** (categorías → opciones) para que el recorrido sea corto. Sin atajos:
   se probaron y se quitaron.
+- **"Volver" como un paso más** al final de cada categoría, y no como gesto: mantener
+  presionado ya es Ayuda, y dos tiempos de presión (o deslizar, o dos dedos) serían
+  ambiguos con poco control motor.
 - **Voz + color fuerte + ícono + tono por categoría**: no depende de leer; el tono permite
   reconocer la categoría sin esperar la palabra.
 - **Contenido alineado a la izquierda**: no ve el lado derecho.
