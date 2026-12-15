@@ -31,7 +31,7 @@ vibra y dice "¡Vengan, por favor!". Nunca queda bloqueada.
 |------------|--------------------------------------------------|
 | Necesito   | Agua, Comida, Baño, Crema en las piernas         |
 | Me siento  | Dolor, Frío, Calor, Incómodo, Cansado            |
-| Personas   | Gretty, María, Enfermera, Maritza                |
+| Personas   | Enfermera, Gretty (G), María (MT), Maritza (M)   |
 | Quiero     | Acostarme, Sentarme, Subir las piernas, Televisión, Música, Salir |
 | Otra cosa  | Dice "Quiero decir otra cosa. Pregúntenme." para que le pregunten con sí / no |
 
@@ -101,9 +101,12 @@ Cada opción tiene esta forma:
   ajusta solo para que la palabra entre completa, sin cortarla.
 - `frase`: lo que dice al elegirla, 2 veces.
 - `icono`: nombre de un ícono del objeto `ICONOS` (ver abajo).
-- `color`: fondo. Se dibuja con un degradado muy suave (un paso más claro arriba y un
-  paso más oscuro abajo), y el texto queda blanco o negro, el que contraste más
-  (WCAG). Al elegir un color nuevo, conviene que el contraste sea al menos 4.5:1.
+- `inicial`: en lugar de `icono`, muestra una o dos letras grandes. Se usa para las
+  personas (`inicial: 'G'`), porque un mismo ícono de persona no las distingue.
+- `color`: fondo. El texto queda blanco o negro, el que contraste más (WCAG). El fondo se
+  dibuja con un degradado que se carga hacia el lado que ayuda al texto (con texto blanco,
+  de casi igual arriba a bastante más oscuro abajo; con texto negro, al revés), para que
+  el contraste no baje. Al elegir un color nuevo, conviene que sea al menos 4.5:1.
 
 ### Agregar un ícono
 
@@ -191,7 +194,8 @@ No cambiarlas sin conversarlo: cada una responde a una limitación concreta.
 - **Íconos:** silueta de trazo grueso en un solo color (blanco o negro, igual que el texto),
   para máximo contraste y el mismo estilo en todos los teléfonos.
 - **Tamaños:** se calculan sobre el lado corto de la pantalla, así que se ve bien en
-  teléfonos chicos, grandes y en horizontal.
+  teléfonos chicos, grandes y en horizontal. El ícono ocupa hasta el 70 % del lado corto;
+  si no cabe todo, se achica primero la palabra y después el ícono.
 
 ## Créditos y licencias
 

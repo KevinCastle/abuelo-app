@@ -26,7 +26,7 @@
   }
   #ruta { font-size: clamp(1.1rem, 6vmin, 2.75rem); font-weight: 700; letter-spacing: .06em; line-height: 1.1;
           opacity: .85; min-height: 1.1em; text-transform: uppercase; }
-  #icono { width: clamp(6rem, 46vmin, 24rem); aspect-ratio: 1; margin: 2.5vmin 0 3vmin -1.2vmin; flex: none; }
+  #icono { width: clamp(4rem, 70vmin, 32rem); aspect-ratio: 1; margin: 2.5vmin 0 3vmin -1.2vmin; flex: none; }
   #icono svg { display: block; width: 100%; height: 100%; }
   /* El tamaño lo ajusta el script para que la palabra entre completa, sin cortarla a la mitad */
   #palabra { width: 100%; font-size: 12vmin; font-weight: 800; line-height: 1.02; letter-spacing: .01em;
@@ -65,7 +65,6 @@ const ICONOS = {
   'sun': '<path d="M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"/> <path d="M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7"/>',
   'toilet-paper': '<path d="M3 10a3 7 0 1 0 6 0a3 7 0 1 0 -6 0"/> <path d="M21 10c0 -3.866 -1.343 -7 -3 -7"/> <path d="M6 3h12"/> <path d="M21 10v10l-3 -1l-3 2l-3 -3l-3 2v-10"/> <path d="M6 10h.01"/>',
   'tools-kitchen-2': '<path d="M19 3v12h-5c-.023 -3.681 .184 -7.406 5 -12m0 12v6h-1v-3m-10 -14v17m-3 -17v3a3 3 0 1 0 6 0v-3"/>',
-  'user': '<path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0"/> <path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2"/>',
   'users': '<path d="M5 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"/> <path d="M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2"/> <path d="M16 3.13a4 4 0 0 1 0 7.75"/> <path d="M21 21v-2a4 4 0 0 0 -3 -3.85"/>',
   'zzz': '<path d="M4 12h6l-6 8h6"/> <path d="M14 4h6l-6 8h6"/>',
 };
@@ -99,10 +98,10 @@ const CATEGORIAS = [
     { palabra: 'Cansado',  icono: 'zzz', color: '#5a3cc8', frase: 'Estoy cansado' },
   ]},
   { palabra: 'Personas', icono: 'users', color: '#7a00b0', tono: 800, opciones: [
-    { palabra: 'Gretty',    icono: 'user', color: '#c000c0', frase: 'Llamen a Gretty' },
-    { palabra: 'María',     icono: 'user', color: '#0060d0', frase: 'Llamen a María' },
     { palabra: 'Enfermera', icono: 'nurse', color: '#00715f', frase: 'Llamen a la enfermera' },
-    { palabra: 'Maritza',   icono: 'user', color: '#b84400', frase: 'Llamen a Maritza' },
+    { palabra: 'Gretty',    inicial: 'G',   color: '#c000c0', frase: 'Llamen a Gretty' },
+    { palabra: 'María',     inicial: 'MT',  color: '#0060d0', frase: 'Llamen a María' },
+    { palabra: 'Maritza',   inicial: 'M',   color: '#b84400', frase: 'Llamen a Maritza' },
   ]},
   { palabra: 'Quiero', icono: 'star', color: '#e08400', tono: 960, opciones: [
     { palabra: 'Acostarme',  icono: 'bed', color: '#3050c0', frase: 'Quiero acostarme' },
@@ -190,35 +189,51 @@ const contraste = (a, b) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
 /* Fondo con degradado muy suave (un paso más claro arriba, un paso más oscuro abajo).
    El texto es blanco o negro según cuál contrasta mejor en el peor punto del degradado. */
 function pintar(hex) {
-  const c = rgb(hex), claro = mezclar(c, 255, 0.10), oscuro = mezclar(c, 0, 0.12);
-  const lc = luminancia(claro), lo = luminancia(oscuro);
-  const blanco = Math.min(contraste(lc, 1), contraste(lo, 1));
-  const negro  = Math.min(contraste(lc, 0), contraste(lo, 0));
+  const c = rgb(hex), l = luminancia(c);
+  const textoBlanco = contraste(l, 1) >= contraste(l, 0);
+  /* El degradado se carga hacia el lado que ayuda al texto: con texto blanco va de apenas
+     más claro a bastante más oscuro, y con texto negro al revés. Así se nota el cambio de
+     tono sin bajar el contraste (todos los colores actuales quedan sobre 4.5:1). */
+  const [claro, oscuro] = textoBlanco
+    ? [mezclar(c, 255, 0.08), mezclar(c, 0, 0.28)]
+    : [mezclar(c, 255, 0.28), mezclar(c, 0, 0.08)];
   $p.style.backgroundColor = hex;
   $p.style.backgroundImage = `linear-gradient(165deg, ${css(claro)}, ${css(oscuro)})`;
-  $p.style.color = blanco >= negro ? '#fff' : '#000';
+  $p.style.color = textoBlanco ? '#fff' : '#000';
 }
-const dibujarIcono = nombre =>
-  `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONOS[nombre] || ''}</svg>`;
+/* Ícono: un dibujo de ICONOS o, si la opción tiene 'inicial', esa letra grande (para personas) */
+function dibujarIcono(op) {
+  if (op.inicial) {
+    const tam = op.inicial.length > 1 ? 15 : 26;
+    return `<svg viewBox="0 0 24 24" aria-hidden="true" style="overflow:visible"><text x="0" y="12" dominant-baseline="central"
+      font-family="Atkinson, system-ui, sans-serif" font-weight="800" font-size="${tam}" fill="currentColor">${op.inicial}</text></svg>`;
+  }
+  return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONOS[op.icono] || ''}</svg>`;
+}
 
-/* La palabra empieza grande y se achica hasta que entra completa a lo ancho y todo cabe a lo alto */
+/* Ícono y palabra empiezan grandes. Si no cabe todo: primero se achica la palabra (hasta un
+   límite razonable), después el ícono, y al final la palabra otra vez. La palabra nunca se corta. */
 function ajustarPalabra() {
-  const minimo = 22;
-  let t = Math.min(innerWidth, innerHeight) * 0.22;
+  const lado = Math.min(innerWidth, innerHeight);
+  let t = lado * 0.22, ic = Math.min(lado * 0.70, 520);
+  const aplicar = () => { $w.style.fontSize = t + 'px'; $i.style.width = ic + 'px'; };
   const cabe = () => {
     if ($w.scrollWidth > $w.clientWidth + 1) return false;
     const alto = [$r, $i, $w].reduce((s, e) => s + e.getBoundingClientRect().height, 0);
     return alto <= $p.clientHeight * 0.9;
   };
-  $w.style.fontSize = t + 'px';
-  while (t > minimo && !cabe()) { t *= 0.94; $w.style.fontSize = t + 'px'; }
+  aplicar();
+  while (!cabe() && (t > 22 || ic > 64)) {
+    if ($w.scrollWidth > $w.clientWidth + 1 || t > lado * 0.12 || ic <= 64) t *= 0.94; else ic *= 0.94;
+    aplicar();
+  }
 }
 
 function mostrar(op, ruta = '') {
   $p.classList.remove('elegido');
   if (!op) { op = REPOSO; ruta = ''; }
   pintar(op.color);
-  $r.textContent = ruta; $i.innerHTML = dibujarIcono(op.icono); $w.textContent = op.palabra;
+  $r.textContent = ruta; $i.innerHTML = dibujarIcono(op); $w.textContent = op.palabra;
   ajustarPalabra();
 }
 addEventListener('resize', ajustarPalabra);
