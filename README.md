@@ -86,6 +86,40 @@ un toque).
 
 ---
 
+## Avisos a la familia (Telegram)
+
+Cada vez que elige algo, llega un mensaje a un grupo familiar de Telegram, por ejemplo
+*"💧 Necesito › Agua"* o *"🔔 AYUDA: pidió que vengan"*. El grupo queda como historial.
+
+- Lo normal llega **sin sonido**. **Ayuda llega con sonido.** No silencien el grupo, porque
+  eso también silencia la Ayuda.
+- **Sin internet:** cada elección se guarda en el teléfono y se envía al volver la conexión
+  (revisa cada minuto). Si llega tarde, el mensaje dice a qué hora se eligió y cuánto se retrasó.
+- **No reemplaza la alarma de la casa.** Es para estar informados. Con cortes de luz e
+  internet, una Ayuda puede llegar horas después.
+
+### Configurarlo (una vez)
+
+1. En Telegram, escribe a **@BotFather**, envía `/newbot`, elige un nombre (por ejemplo,
+   "Mi voz del abuelo") y guarda el **token** que te da (algo como `123456:ABC-xyz`).
+   No lo publiques: con él se puede escribir en el grupo.
+2. Crea el grupo familiar y agrega al bot como miembro.
+3. En el grupo, escribe `/hola@nombre_de_tu_bot`.
+4. Abre en el navegador `https://api.telegram.org/botTOKEN/getUpdates` (con tu token) y busca
+   `"chat":{"id":-100...`. Ese número, con el signo menos, es el **chat**.
+5. En el teléfono de tu abuelo, abre en Chrome (por ejemplo, enviándolo por WhatsApp a quien esté allá):
+
+   ```
+   https://kevincastle.github.io/abuelo-app/#bot=TOKEN&chat=CHAT
+   ```
+
+   Si todo está bien, llega al grupo *"✅ Mi voz quedó conectada en este teléfono"*. Si no
+   llega, el token o el chat están mal.
+
+La clave va después de `#`, así que no se envía a GitHub ni queda en el código. La app la
+guarda en el teléfono y la borra de la dirección. Para desconectar: `.../abuelo-app/#bot=no`.
+Si el token se filtra, en @BotFather usa `/revoke` y repite el paso 5 con el token nuevo.
+
 ## Instalar en el teléfono (Android)
 
 1. Abrir https://kevincastle.github.io/abuelo-app/ en **Chrome**, con internet.
@@ -185,6 +219,7 @@ copiados dentro de `index.html`, en el objeto `ICONOS`, para que funcionen sin i
 | `msInactivoPulsos`     | 10000 | Sin tocar dentro de una categoría: vuelve a las categorías |
 | `msAntirrebotePulsos`  | 150   | Antirrebote en pulsaciones (más corto, porque se toca rápido) |
 | `msInactivoCuadricula` | 20000 | Sin tocar dentro de una categoría: vuelve a la primera pantalla |
+| `avisosSilenciosos`    | `true` | Avisos de Telegram sin sonido, salvo Ayuda |
 
 ### Probar velocidades sin tocar código
 
@@ -265,5 +300,4 @@ No cambiarlas sin conversarlo: cada una responde a una limitación concreta.
 ## Pendiente
 
 - Prueba real y ajustes según lo observado: orden, velocidades, frases y tiempo de Ayuda.
-- Ideas sin decidir: que la familia edite las opciones sin tocar código; registro de qué
-  opciones se usan más.
+- Ideas sin decidir: que la familia edite las opciones sin tocar código.

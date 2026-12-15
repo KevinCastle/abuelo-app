@@ -132,6 +132,8 @@ const CONFIG = {
   msAntirrebotePulsos: 150,   // más corto que en barrido, porque se toca rápido
   // Cuadrícula
   msInactivoCuadricula: 20000,
+  // Avisos a la familia por Telegram (se activan con un enlace, ver README)
+  avisosSilenciosos: true,    // true: lo normal llega sin sonido; Ayuda siempre suena
 };
 
 /* Atajos: aparecen primero, se eligen con un solo toque. Ajustar según lo que más pida. */
@@ -504,11 +506,80 @@ function elegir(op, ruta = '') {
   if (op.alarma) alarma();
   clearTimeout(timerFrase);
   timerFrase = setTimeout(() => decir(op.frase, CONFIG.repeticionesAlElegir), op.alarma ? 1900 : 0);
+  avisar(op, ruta);
   bloqueadoHasta = Date.now() + 4000;            // evita que un toque extra cambie el mensaje
   clearTimeout(timerReposo);
   timerReposo = setTimeout(() => { if (mensaje) { mensaje = false; modo.inicio(); } }, 8000);
 }
 let timerReposo = null, timerFrase = null;
+
+/* ---------- Avisos a la familia (Telegram) ----------
+   La clave del bot NO está en el código (el repositorio es público). Se guarda en el
+   teléfono abriendo una vez:  .../abuelo-app/#bot=TOKEN&chat=ID   (y  #bot=no  para quitarla).
+   Va después de # para que no viaje a ningún servidor ni quede en la caché.
+   Cada elección entra a una cola en el teléfono y se envía cuando hay internet;
+   si se envía tarde, el mensaje dice a qué hora se eligió. */
+const AVISO = 'mivoz-aviso', COLA = 'mivoz-cola', MAX_COLA = 300;
+let enviando = false;
+const leer = (k, def) => { try { return JSON.parse(localStorage.getItem(k)) ?? def; } catch (_) { return def; } };
+const guardar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} };
+(function configurarAviso() {
+  const h = new URLSearchParams(location.hash.slice(1));
+  if (!h.has('bot')) return;
+  if (h.get('bot') === 'no') { localStorage.removeItem(AVISO); localStorage.removeItem(COLA); }
+  else if (h.get('chat')) {
+    guardar(AVISO, { bot: h.get('bot'), chat: h.get('chat') });
+    encolar('✅ Mi voz quedó conectada en este teléfono. Aquí llegará lo que elija.', true, false);
+  }
+  history.replaceState(null, '', location.pathname + location.search);   // borra la clave de la dirección
+})();
+let ultimaAyudaAviso = 0;
+function avisar(op, ruta) {
+  if (op.alarma) {
+    if (Date.now() - ultimaAyudaAviso < 15000) return;   // la Ayuda sin sonido se repite al soltar: un solo aviso
+    ultimaAyudaAviso = Date.now();
+    encolar('🔔 AYUDA: pidió que vengan', false, true);
+  } else {
+    encolar(`${op.emoji || '👤'} ${ruta ? ruta + ' › ' : ''}${op.palabra}\n“${op.frase}”`, CONFIG.avisosSilenciosos, false);
+  }
+}
+function encolar(texto, silencioso, ayuda) {
+  if (!leer(AVISO, null)) return;
+  const cola = leer(COLA, []);
+  cola.push({ t: Date.now(), texto, silencioso, ayuda });
+  guardar(COLA, cola.slice(-MAX_COLA));
+  enviarCola();
+}
+const hora = t => new Date(t).toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' });
+function retraso(ms) {
+  const min = Math.round(ms / 60000);
+  return min < 60 ? `${min} min` : min < 1440 ? `${Math.round(min / 60)} h` : `${Math.round(min / 1440)} días`;
+}
+async function enviarCola() {
+  const cfg = leer(AVISO, null);
+  if (enviando || !cfg || !navigator.onLine) return;
+  enviando = true;
+  try {
+    for (;;) {
+      const cola = leer(COLA, []);
+      if (!cola.length) break;
+      const ev = cola[0], tarde = Date.now() - ev.t;
+      let texto = ev.texto;
+      if (tarde > 2 * 60000) texto += `\n⏱ Lo eligió a las ${hora(ev.t)} (hora del teléfono). Llega con ${retraso(tarde)} de retraso por falta de internet.`;
+      const r = await fetch(`https://api.telegram.org/bot${cfg.bot}/sendMessage`, {
+        method: 'POST',
+        body: new URLSearchParams({ chat_id: cfg.chat, text: texto, disable_notification: ev.silencioso && !ev.ayuda }),
+      });
+      if (r.status === 429 || r.status >= 500) break;   // Telegram pide esperar: se reintenta luego
+      const resto = leer(COLA, []);                     // ok, o error de configuración: se saca de la cola
+      if (resto.length && resto[0].t === ev.t) guardar(COLA, resto.slice(1));
+    }
+  } catch (_) { /* sin internet: queda en la cola */ }
+  enviando = false;
+}
+addEventListener('online', enviarCola);
+setInterval(enviarCola, 60000);
+enviarCola();
 
 /* ---------- Entrada: toque al soltar, pulsación larga = Ayuda ---------- */
 let ultimoToque = 0, presionando = false, timerAyuda = null, ayudaDisparada = false, ayudaSinSonido = false;
