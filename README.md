@@ -103,22 +103,28 @@ Cada vez que elige algo, llega un mensaje a un grupo familiar de Telegram, por e
 1. En Telegram, escribe a **@BotFather**, envía `/newbot`, elige un nombre (por ejemplo,
    "Mi voz del abuelo") y guarda el **token** que te da (algo como `123456:ABC-xyz`).
    No lo publiques: con él se puede escribir en el grupo.
-2. Crea el grupo familiar y agrega al bot como miembro.
-3. En el grupo, escribe `/hola@nombre_de_tu_bot`.
-4. Abre en el navegador `https://api.telegram.org/botTOKEN/getUpdates` (con tu token) y busca
-   `"chat":{"id":-100...`. Ese número, con el signo menos, es el **chat**.
-5. En el teléfono de tu abuelo, abre en Chrome (por ejemplo, enviándolo por WhatsApp a quien esté allá):
+2. Crea el grupo familiar y agrega al bot. Si no aparece al buscarlo, ábrelo con
+   `https://t.me/USUARIO_DEL_BOT`, toca su nombre → **⋮** → **Agregar a un grupo**. Si esa opción
+   no está, envía `/setjoingroups` a @BotFather y elige **Enable**.
+3. En el grupo, escribe `/hola@USUARIO_DEL_BOT`.
+4. Antes de 24 horas, en el teléfono de tu abuelo, abre en Chrome (por ejemplo, enviándolo por
+   WhatsApp a quien esté allá):
 
    ```
-   https://kevincastle.github.io/abuelo-app/#bot=TOKEN&chat=CHAT
+   https://kevincastle.github.io/abuelo-app/#bot=TOKEN
    ```
 
-   Si todo está bien, llega al grupo *"✅ Mi voz quedó conectada en este teléfono"*. Si no
-   llega, el token o el chat están mal.
+   La app busca sola el grupo y avisa en el grupo *"✅ Mi voz quedó conectada en este teléfono
+   y en el grupo «…»"*. Si algo falla, muestra un mensaje en pantalla (token inválido, grupo
+   no encontrado o sin internet); repite el paso 3 y vuelve a abrir el enlace.
+
+   Si tienes varios grupos con el bot, usa el último donde escribiste. Para fijarlo a mano:
+   `#bot=TOKEN&chat=ID` (el ID sale en `https://api.telegram.org/botTOKEN/getUpdates`, en
+   `"chat":{"id":-100...`).
 
 La clave va después de `#`, así que no se envía a GitHub ni queda en el código. La app la
 guarda en el teléfono y la borra de la dirección. Para desconectar: `.../abuelo-app/#bot=no`.
-Si el token se filtra, en @BotFather usa `/revoke` y repite el paso 5 con el token nuevo.
+Si el token se filtra, en @BotFather usa `/revoke` y repite el paso 4 con el token nuevo.
 
 ## Instalar en el teléfono (Android)
 

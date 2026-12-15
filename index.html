@@ -527,12 +527,35 @@ const guardar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } 
   const h = new URLSearchParams(location.hash.slice(1));
   if (!h.has('bot')) return;
   if (h.get('bot') === 'no') { localStorage.removeItem(AVISO); localStorage.removeItem(COLA); }
-  else if (h.get('chat')) {
-    guardar(AVISO, { bot: h.get('bot'), chat: h.get('chat') });
-    encolar('✅ Mi voz quedó conectada en este teléfono. Aquí llegará lo que elija.', true, false);
-  }
+  else if (h.get('chat')) conectar(h.get('bot'), h.get('chat'));
+  else detectarGrupo(h.get('bot'));
   history.replaceState(null, '', location.pathname + location.search);   // borra la clave de la dirección
 })();
+function conectar(bot, chat, titulo) {
+  guardar(AVISO, { bot, chat });
+  encolar(`✅ Mi voz quedó conectada en este teléfono${titulo ? ` y en el grupo «${titulo}»` : ''}. Aquí llegará lo que elija.`, true, false);
+}
+/* Solo con el token (#bot=TOKEN): busca el último grupo donde alguien le escribió al bot
+   (por ejemplo /hola@bot) o adonde lo agregaron. Telegram guarda eso 24 horas.
+   Los avisos con alert() solo los ve quien está configurando, no el abuelo. */
+async function detectarGrupo(bot) {
+  try {
+    const r = await (await fetch(`https://api.telegram.org/bot${bot}/getUpdates`)).json();
+    if (!r.ok) { alert('Mi voz: el token del bot no es válido. Revisa el enlace.'); return; }
+    let grupo = null;
+    for (const u of r.result) {
+      const m = u.message || u.my_chat_member || u.edited_message;
+      const c = m && m.chat;
+      if (c && (c.type === 'group' || c.type === 'supergroup')) {
+        grupo = { id: String(m.migrate_to_chat_id || c.id), titulo: c.title };   // el grupo pudo pasar a supergrupo
+      }
+    }
+    if (!grupo) { alert('Mi voz: no encontré el grupo. Escribe /hola@nombre_del_bot en el grupo y abre el enlace otra vez.'); return; }
+    conectar(bot, grupo.id, grupo.titulo);
+  } catch (_) {
+    alert('Mi voz: sin internet. Abre el enlace otra vez cuando haya conexión.');
+  }
+}
 let ultimaAyudaAviso = 0;
 function avisar(op, ruta) {
   if (op.alarma) {
@@ -550,7 +573,7 @@ function encolar(texto, silencioso, ayuda) {
   guardar(COLA, cola.slice(-MAX_COLA));
   enviarCola();
 }
-const hora = t => new Date(t).toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' });
+function hora(t) { return new Date(t).toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' }); }
 function retraso(ms) {
   const min = Math.round(ms / 60000);
   return min < 60 ? `${min} min` : min < 1440 ? `${Math.round(min / 60)} h` : `${Math.round(min / 1440)} días`;
