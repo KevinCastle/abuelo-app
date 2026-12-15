@@ -1,4 +1,4 @@
-# Hablar
+# Mi voz
 
 App web (PWA) de comunicación aumentativa con **un solo botón**: toda la pantalla.
 Está hecha para una persona que tuvo un ACV, que entiende todo pero no puede hablar,
@@ -126,7 +126,7 @@ https://kevincastle.github.io/abuelo-app/?cat=3000&op=3500
 ## Publicar un cambio
 
 1. Editar `index.html` (o lo que corresponda).
-2. **Subir `VERSION` en [`sw.js`](sw.js)** (`hablar-v1` → `hablar-v2`). Si no, el teléfono
+2. **Subir `VERSION` en [`sw.js`](sw.js)** (`mivoz-v2` → `mivoz-v3`). Si no, el teléfono
    puede seguir mostrando la versión anterior.
 3. Hacer commit y push a `main`. GitHub Pages publica en uno o dos minutos.
 4. En el teléfono, abrir la app **con internet** una vez y luego cerrarla y volver a abrirla.

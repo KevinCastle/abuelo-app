@@ -1,6 +1,6 @@
 {
-  "name": "Hablar",
-  "short_name": "Hablar",
+  "name": "Mi voz",
+  "short_name": "Mi voz",
   "description": "Comunicación con un solo botón",
   "lang": "es",
   "start_url": "./",
