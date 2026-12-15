@@ -9,28 +9,67 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preload" href="fonts/atkinson-800.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/atkinson-700.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+  /* Atkinson Hyperlegible Next (OFL): diseñada para baja visión, letras fáciles de distinguir */
+  @font-face { font-family: 'Atkinson'; src: url(fonts/atkinson-800.woff2) format('woff2'); font-weight: 800; font-display: swap; }
+  @font-face { font-family: 'Atkinson'; src: url(fonts/atkinson-700.woff2) format('woff2'); font-weight: 700; font-display: swap; }
   * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
-  html, body { height: 100%; overflow: hidden; background: #000; font-family: system-ui, sans-serif; touch-action: none; }
+  html, body { height: 100%; overflow: hidden; background: #000; font-family: 'Atkinson', system-ui, sans-serif; touch-action: none; }
   #pantalla {
     position: fixed; inset: 0;
     display: flex; flex-direction: column; justify-content: center;
     /* Contenido cargado a la izquierda: no ve el lado derecho */
-    align-items: flex-start; padding-left: 6vw; padding-right: 20vw;
-    color: #fff; transition: background-color .15s;
+    align-items: flex-start; padding: 5vmin 20vw 5vmin 6vw;
+    color: #fff; background-color: #000;
   }
-  #ruta { font-size: 7vw; font-weight: 700; opacity: .75; min-height: 9vw; text-transform: uppercase; }
-  #icono { font-size: 34vw; line-height: 1.05; }
-  #palabra { font-size: 13vw; font-weight: 900; line-height: 1.05; text-transform: uppercase; margin-top: 2vh; word-break: break-word; }
+  #ruta { font-size: clamp(1.1rem, 6vmin, 2.75rem); font-weight: 700; letter-spacing: .06em; line-height: 1.1;
+          opacity: .85; min-height: 1.1em; text-transform: uppercase; }
+  #icono { width: clamp(6rem, 46vmin, 24rem); aspect-ratio: 1; margin: 2.5vmin 0 3vmin -1.2vmin; flex: none; }
+  #icono svg { display: block; width: 100%; height: 100%; }
+  /* El tamaño lo ajusta el script para que la palabra entre completa, sin cortarla a la mitad */
+  #palabra { width: 100%; font-size: 12vmin; font-weight: 800; line-height: 1.02; letter-spacing: .01em;
+             text-transform: uppercase; overflow-wrap: normal; word-break: normal; hyphens: none; }
   #pantalla.elegido { animation: parpadeo .4s 4; }
   @keyframes parpadeo { 50% { filter: brightness(1.8); } }
 </style>
 </head>
 <body>
-<div id="pantalla"><div id="ruta"></div><div id="icono">👆</div><div id="palabra">Toca</div></div>
+<div id="pantalla"><div id="ruta"></div><div id="icono"></div><div id="palabra">Toca</div></div>
 
 <script>
 /* ===================== CONFIGURACIÓN ===================== */
+/* Íconos: Tabler Icons (MIT, https://tabler.io/icons), copiados aquí para que funcionen sin internet.
+   Para agregar uno: buscarlo en tabler.io/icons (estilo outline), copiar lo que está dentro de <svg> y
+   ponerlo aquí con su nombre. Luego usar ese nombre en 'icono'. */
+const ICONOS = {
+  'armchair': '<path d="M5 11a2 2 0 0 1 2 2v2h10v-2a2 2 0 1 1 4 0v4a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-4a2 2 0 0 1 2 -2"/> <path d="M5 11v-5a3 3 0 0 1 3 -3h8a3 3 0 0 1 3 3v5"/> <path d="M6 19v2"/> <path d="M18 19v2"/>',
+  'arrow-big-up': '<path d="M9 20v-8h-3.586a1 1 0 0 1 -.707 -1.707l6.586 -6.586a1 1 0 0 1 1.414 0l6.586 6.586a1 1 0 0 1 -.707 1.707h-3.586v8a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1"/>',
+  'bandage': '<path d="M14 12l0 .01"/> <path d="M10 12l0 .01"/> <path d="M12 10l0 .01"/> <path d="M12 14l0 .01"/> <path d="M4.5 12.5l8 -8a4.94 4.94 0 0 1 7 7l-8 8a4.94 4.94 0 0 1 -7 -7"/>',
+  'bed': '<path d="M5 9a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/> <path d="M22 17v-3h-20"/> <path d="M2 8v9"/> <path d="M12 14h10v-2a3 3 0 0 0 -3 -3h-7v5"/>',
+  'bell-ringing': '<path d="M10 5a2 2 0 0 1 4 0a7 7 0 0 1 4 6v3a4 4 0 0 0 2 3h-16a4 4 0 0 0 2 -3v-3a7 7 0 0 1 4 -6"/> <path d="M9 17v1a3 3 0 0 0 6 0v-1"/> <path d="M21 6.727a11.05 11.05 0 0 0 -2.794 -3.727"/> <path d="M3 6.727a11.05 11.05 0 0 1 2.792 -3.727"/>',
+  'bottle': '<path d="M10 5h4v-2a1 1 0 0 0 -1 -1h-2a1 1 0 0 0 -1 1v2"/> <path d="M14 3.5c0 1.626 .507 3.212 1.45 4.537l.05 .07a8.093 8.093 0 0 1 1.5 4.694v6.199a2 2 0 0 1 -2 2h-6a2 2 0 0 1 -2 -2v-6.2c0 -1.682 .524 -3.322 1.5 -4.693l.05 -.07a7.823 7.823 0 0 0 1.45 -4.537"/> <path d="M7 14.803a2.4 2.4 0 0 0 1 -.803a2.4 2.4 0 0 1 2 -1a2.4 2.4 0 0 1 2 1a2.4 2.4 0 0 0 2 1a2.4 2.4 0 0 0 2 -1a2.4 2.4 0 0 1 1 -.805"/>',
+  'device-tv': '<path d="M3 9a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v9a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2l0 -9"/> <path d="M16 3l-4 4l-4 -4"/>',
+  'door-exit': '<path d="M13 12v.01"/> <path d="M3 21h18"/> <path d="M5 21v-16a2 2 0 0 1 2 -2h7.5m2.5 10.5v7.5"/> <path d="M14 7h7m-3 -3l3 3l-3 3"/>',
+  'droplet': '<path d="M7.502 19.423c2.602 2.105 6.395 2.105 8.996 0c2.602 -2.105 3.262 -5.708 1.566 -8.546l-4.89 -7.26c-.42 -.625 -1.287 -.803 -1.936 -.397a1.376 1.376 0 0 0 -.41 .397l-4.893 7.26c-1.695 2.838 -1.035 6.441 1.567 8.546"/>',
+  'hand-finger': '<path d="M8 13v-8.5a1.5 1.5 0 0 1 3 0v7.5"/> <path d="M11 11.5v-2a1.5 1.5 0 1 1 3 0v2.5"/> <path d="M14 10.5a1.5 1.5 0 0 1 3 0v1.5"/> <path d="M17 11.5a1.5 1.5 0 0 1 3 0v4.5a6 6 0 0 1 -6 6h-2h.208a6 6 0 0 1 -5.012 -2.7a69.74 69.74 0 0 1 -.196 -.3c-.312 -.479 -1.407 -2.388 -3.286 -5.728a1.5 1.5 0 0 1 .536 -2.022a1.867 1.867 0 0 1 2.28 .28l1.47 1.47"/>',
+  'heart': '<path d="M19.5 12.572l-7.5 7.428l-7.5 -7.428a5 5 0 1 1 7.5 -6.566a5 5 0 1 1 7.5 6.572"/>',
+  'mood-sad': '<path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0"/> <path d="M9 10l.01 0"/> <path d="M15 10l.01 0"/> <path d="M9.5 15.25a3.5 3.5 0 0 1 5 0"/>',
+  'music': '<path d="M3 17a3 3 0 1 0 6 0a3 3 0 0 0 -6 0"/> <path d="M13 17a3 3 0 1 0 6 0a3 3 0 0 0 -6 0"/> <path d="M9 17v-13h10v13"/> <path d="M9 8h10"/>',
+  'nurse': '<path d="M12 5c2.941 0 6.685 1.537 9 3l-2 11h-14l-2 -11c2.394 -1.513 6.168 -3.005 9 -3"/> <path d="M10 12h4"/> <path d="M12 10v4"/>',
+  'pray': '<path d="M10 6a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/> <path d="M7 20h8l-4 -4v-7l4 3l2 -2"/>',
+  'question-mark': '<path d="M8 8a3.5 3 0 0 1 3.5 -3h1a3.5 3 0 0 1 3.5 3a3 3 0 0 1 -2 3a3 4 0 0 0 -2 4"/> <path d="M12 19l0 .01"/>',
+  'snowflake': '<path d="M10 4l2 1l2 -1"/> <path d="M12 2v6.5l3 1.72"/> <path d="M17.928 6.268l.134 2.232l1.866 1.232"/> <path d="M20.66 7l-5.629 3.25l.01 3.458"/> <path d="M19.928 14.268l-1.866 1.232l-.134 2.232"/> <path d="M20.66 17l-5.629 -3.25l-2.99 1.738"/> <path d="M14 20l-2 -1l-2 1"/> <path d="M12 22v-6.5l-3 -1.72"/> <path d="M6.072 17.732l-.134 -2.232l-1.866 -1.232"/> <path d="M3.34 17l5.629 -3.25l-.01 -3.458"/> <path d="M4.072 9.732l1.866 -1.232l.134 -2.232"/> <path d="M3.34 7l5.629 3.25l2.99 -1.738"/>',
+  'star': '<path d="M12 17.75l-6.172 3.245l1.179 -6.873l-5 -4.867l6.9 -1l3.086 -6.253l3.086 6.253l6.9 1l-5 4.867l1.179 6.873l-6.158 -3.245"/>',
+  'sun': '<path d="M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"/> <path d="M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7"/>',
+  'toilet-paper': '<path d="M3 10a3 7 0 1 0 6 0a3 7 0 1 0 -6 0"/> <path d="M21 10c0 -3.866 -1.343 -7 -3 -7"/> <path d="M6 3h12"/> <path d="M21 10v10l-3 -1l-3 2l-3 -3l-3 2v-10"/> <path d="M6 10h.01"/>',
+  'tools-kitchen-2': '<path d="M19 3v12h-5c-.023 -3.681 .184 -7.406 5 -12m0 12v6h-1v-3m-10 -14v17m-3 -17v3a3 3 0 1 0 6 0v-3"/>',
+  'user': '<path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0"/> <path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2"/>',
+  'users': '<path d="M5 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"/> <path d="M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2"/> <path d="M16 3.13a4 4 0 0 1 0 7.75"/> <path d="M21 21v-2a4 4 0 0 0 -3 -3.85"/>',
+  'zzz': '<path d="M4 12h6l-6 8h6"/> <path d="M14 4h6l-6 8h6"/>',
+};
+
 const CONFIG = {
   msPorCategoria: 2500,     // velocidad del primer nivel (categorías y atajos)
   msPorOpcion: 2500,        // velocidad dentro de una categoría
@@ -46,39 +85,41 @@ const ATAJOS = [];
 
 /* Categorías: cada una con su color y su tono, para reconocerlas sin escuchar todo */
 const CATEGORIAS = [
-  { palabra: 'Necesito', icono: '🙏', color: '#0a7d8c', tono: 520, opciones: [
-    { palabra: 'Agua',                  icono: '💧', color: '#0050ff', frase: 'Quiero agua' },
-    { palabra: 'Comida',                icono: '🍽️', color: '#ff8c00', frase: 'Tengo hambre' },
-    { palabra: 'Baño',                  icono: '🚽', color: '#00a000', frase: 'Necesito ir al baño' },
-    { palabra: 'Crema en las piernas',  icono: '🧴', color: '#e0007a', frase: 'Necesito crema en las piernas' },
+  { palabra: 'Necesito', icono: 'pray', color: '#086e7c', tono: 520, opciones: [
+    { palabra: 'Agua',                  icono: 'droplet', color: '#0050ff', frase: 'Quiero agua' },
+    { palabra: 'Comida',                icono: 'tools-kitchen-2', color: '#ff8c00', frase: 'Tengo hambre' },
+    { palabra: 'Baño',                  icono: 'toilet-paper', color: '#00a000', frase: 'Necesito ir al baño' },
+    { palabra: 'Crema en las piernas',  icono: 'bottle', color: '#c8006c', frase: 'Necesito crema en las piernas' },
   ]},
-  { palabra: 'Me siento', icono: '🫀', color: '#b00020', tono: 660, opciones: [
-    { palabra: 'Dolor',    icono: '🤕', color: '#d00000', frase: 'Me duele algo' },
-    { palabra: 'Frío',     icono: '🥶', color: '#0090ff', frase: 'Tengo frío' },
-    { palabra: 'Calor',    icono: '🥵', color: '#ff5a00', frase: 'Tengo calor' },
-    { palabra: 'Incómodo', icono: '😣', color: '#8a5a00', frase: 'Estoy incómodo' },
-    { palabra: 'Cansado',  icono: '😴', color: '#5a3cc8', frase: 'Estoy cansado' },
+  { palabra: 'Me siento', icono: 'heart', color: '#b00020', tono: 660, opciones: [
+    { palabra: 'Dolor',    icono: 'bandage', color: '#d00000', frase: 'Me duele algo' },
+    { palabra: 'Frío',     icono: 'snowflake', color: '#0090ff', frase: 'Tengo frío' },
+    { palabra: 'Calor',    icono: 'sun', color: '#ff5a00', frase: 'Tengo calor' },
+    { palabra: 'Incómodo', icono: 'mood-sad', color: '#8a5a00', frase: 'Estoy incómodo' },
+    { palabra: 'Cansado',  icono: 'zzz', color: '#5a3cc8', frase: 'Estoy cansado' },
   ]},
-  { palabra: 'Personas', icono: '👥', color: '#7a00b0', tono: 800, opciones: [
-    { palabra: 'Gretty',    icono: '👩', color: '#c000c0', frase: 'Llamen a Gretty' },
-    { palabra: 'María',     icono: '👩', color: '#0060d0', frase: 'Llamen a María' },
-    { palabra: 'Enfermera', icono: '👩‍⚕️', color: '#009080', frase: 'Llamen a la enfermera' },
-    { palabra: 'Maritza',   icono: '👩', color: '#d05000', frase: 'Llamen a Maritza' },
+  { palabra: 'Personas', icono: 'users', color: '#7a00b0', tono: 800, opciones: [
+    { palabra: 'Gretty',    icono: 'user', color: '#c000c0', frase: 'Llamen a Gretty' },
+    { palabra: 'María',     icono: 'user', color: '#0060d0', frase: 'Llamen a María' },
+    { palabra: 'Enfermera', icono: 'nurse', color: '#00715f', frase: 'Llamen a la enfermera' },
+    { palabra: 'Maritza',   icono: 'user', color: '#b84400', frase: 'Llamen a Maritza' },
   ]},
-  { palabra: 'Quiero', icono: '⭐', color: '#c07000', tono: 960, opciones: [
-    { palabra: 'Acostarme',  icono: '🛏️', color: '#3050c0', frase: 'Quiero acostarme' },
-    { palabra: 'Sentarme',   icono: '🪑', color: '#8a5a00', frase: 'Quiero sentarme' },
-    { palabra: 'Subir las piernas', icono: '🦵', color: '#007a8a', frase: 'Quiero subir las piernas' },
-    { palabra: 'Televisión', icono: '📺', color: '#202020', frase: 'Quiero ver televisión' },
-    { palabra: 'Música',     icono: '🎵', color: '#c00070', frase: 'Quiero escuchar música' },
-    { palabra: 'Salir',      icono: '🚪', color: '#008000', frase: 'Quiero salir' },
+  { palabra: 'Quiero', icono: 'star', color: '#e08400', tono: 960, opciones: [
+    { palabra: 'Acostarme',  icono: 'bed', color: '#3050c0', frase: 'Quiero acostarme' },
+    { palabra: 'Sentarme',   icono: 'armchair', color: '#8a5a00', frase: 'Quiero sentarme' },
+    { palabra: 'Subir las piernas', icono: 'arrow-big-up', color: '#006a78', frase: 'Quiero subir las piernas' },
+    { palabra: 'Televisión', icono: 'device-tv', color: '#202020', frase: 'Quiero ver televisión' },
+    { palabra: 'Música',     icono: 'music', color: '#c00070', frase: 'Quiero escuchar música' },
+    { palabra: 'Salir',      icono: 'door-exit', color: '#007000', frase: 'Quiero salir' },
   ]},
 ];
 
 /* Último del primer nivel: para todo lo que no está, que le pregunten con sí / no */
-const OTRA_COSA = { palabra: 'Otra cosa', icono: '❓', color: '#505050', frase: 'Quiero decir otra cosa. Pregúntenme.' };
+const OTRA_COSA = { palabra: 'Otra cosa', icono: 'question-mark', color: '#505050', frase: 'Quiero decir otra cosa. Pregúntenme.' };
 
-const AYUDA = { palabra: 'Ayuda', icono: '🔔', color: '#ffd000', frase: '¡Vengan, por favor!', alarma: true };
+const REPOSO = { palabra: 'Toca', icono: 'hand-finger', color: '#000000' };
+
+const AYUDA = { palabra: 'Ayuda', icono: 'bell-ringing', color: '#ffd000', frase: '¡Vengan, por favor!', alarma: true };
 /* ========================================================= */
 
 const NIVEL_RAIZ = [...ATAJOS, ...CATEGORIAS, OTRA_COSA];
@@ -137,16 +178,51 @@ function entrarCategoria(tono) { pitido(tono, 90, 0.35); pitido(tono * 1.5, 140,
 function vibrar(p) { if (navigator.vibrate) navigator.vibrate(p); }
 
 /* ---------- Pantalla ---------- */
-function textoSobre(hex) {
-  const n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255;
-  return (0.299 * r + 0.587 * g + 0.114 * b) > 160 ? '#000' : '#fff';
+const rgb = hex => { const n = parseInt(hex.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; };
+const mezclar = (c, destino, p) => c.map(v => Math.round(v + (destino - v) * p));
+const css = c => `rgb(${c.join(',')})`;
+function luminancia(c) {   // WCAG 2
+  const f = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
+  return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]);
 }
+const contraste = (a, b) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+
+/* Fondo con degradado muy suave (un paso más claro arriba, un paso más oscuro abajo).
+   El texto es blanco o negro según cuál contrasta mejor en el peor punto del degradado. */
+function pintar(hex) {
+  const c = rgb(hex), claro = mezclar(c, 255, 0.10), oscuro = mezclar(c, 0, 0.12);
+  const lc = luminancia(claro), lo = luminancia(oscuro);
+  const blanco = Math.min(contraste(lc, 1), contraste(lo, 1));
+  const negro  = Math.min(contraste(lc, 0), contraste(lo, 0));
+  $p.style.backgroundColor = hex;
+  $p.style.backgroundImage = `linear-gradient(165deg, ${css(claro)}, ${css(oscuro)})`;
+  $p.style.color = blanco >= negro ? '#fff' : '#000';
+}
+const dibujarIcono = nombre =>
+  `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONOS[nombre] || ''}</svg>`;
+
+/* La palabra empieza grande y se achica hasta que entra completa a lo ancho y todo cabe a lo alto */
+function ajustarPalabra() {
+  const minimo = 22;
+  let t = Math.min(innerWidth, innerHeight) * 0.22;
+  const cabe = () => {
+    if ($w.scrollWidth > $w.clientWidth + 1) return false;
+    const alto = [$r, $i, $w].reduce((s, e) => s + e.getBoundingClientRect().height, 0);
+    return alto <= $p.clientHeight * 0.9;
+  };
+  $w.style.fontSize = t + 'px';
+  while (t > minimo && !cabe()) { t *= 0.94; $w.style.fontSize = t + 'px'; }
+}
+
 function mostrar(op, ruta = '') {
   $p.classList.remove('elegido');
-  if (!op) { $p.style.background = '#000'; $p.style.color = '#fff'; $r.textContent = ''; $i.textContent = '👆'; $w.textContent = 'Toca'; return; }
-  $p.style.background = op.color; $p.style.color = textoSobre(op.color);
-  $r.textContent = ruta; $i.textContent = op.icono; $w.textContent = op.palabra;
+  if (!op) { op = REPOSO; ruta = ''; }
+  pintar(op.color);
+  $r.textContent = ruta; $i.innerHTML = dibujarIcono(op.icono); $w.textContent = op.palabra;
+  ajustarPalabra();
 }
+addEventListener('resize', ajustarPalabra);
+if (document.fonts) document.fonts.ready.then(ajustarPalabra);
 
 /* ---------- Barrido en dos niveles ---------- */
 let lista = null, categoria = null, idx = -1, vueltas = 0, timer = null;
@@ -249,6 +325,8 @@ if ('serviceWorker' in navigator) {
 const q = new URLSearchParams(location.search);
 if (q.get('cat')) CONFIG.msPorCategoria = +q.get('cat');
 if (q.get('op'))  CONFIG.msPorOpcion   = +q.get('op');
+
+mostrar(null);   // pantalla inicial
 </script>
 </body>
 </html>

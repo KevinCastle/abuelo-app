@@ -94,12 +94,26 @@ Todo está en [`index.html`](index.html), al inicio del `<script>`:
 Cada opción tiene esta forma:
 
 ```js
-{ palabra: 'Agua', icono: '💧', color: '#0050ff', frase: 'Quiero agua' }
+{ palabra: 'Agua', icono: 'droplet', color: '#0050ff', frase: 'Quiero agua' }
 ```
 
-- `palabra`: lo que se ve y se dice durante el recorrido (corto).
+- `palabra`: lo que se ve y se dice durante el recorrido (corto). El tamaño de la letra se
+  ajusta solo para que la palabra entre completa, sin cortarla.
 - `frase`: lo que dice al elegirla, 2 veces.
-- `color`: fondo. El color del texto (blanco o negro) se calcula solo.
+- `icono`: nombre de un ícono del objeto `ICONOS` (ver abajo).
+- `color`: fondo. Se dibuja con un degradado muy suave (un paso más claro arriba y un
+  paso más oscuro abajo), y el texto queda blanco o negro, el que contraste más
+  (WCAG). Al elegir un color nuevo, conviene que el contraste sea al menos 4.5:1.
+
+### Agregar un ícono
+
+Los íconos son de [Tabler Icons](https://tabler.io/icons) (estilo *outline*) y están
+copiados dentro de `index.html`, en el objeto `ICONOS`, para que funcionen sin internet.
+
+1. Buscar el ícono en tabler.io/icons y copiar su SVG.
+2. En `ICONOS`, agregar una línea con su nombre y lo que está **dentro** de `<svg>…</svg>`
+   (sin la primera línea `<path stroke="none" d="M0 0h24v24H0z" fill="none"/>`).
+3. Usar ese nombre en `icono`.
 
 ### Valores de `CONFIG`
 
@@ -167,7 +181,23 @@ No cambiarlas sin conversarlo: cada una responde a una limitación concreta.
 | `index.html`           | Toda la app: HTML, CSS y JS |
 | `sw.js`                | Service worker (copia sin internet). Subir `VERSION` en cada publicación |
 | `manifest.webmanifest` | Instalación como app: pantalla completa, vertical |
-| `icon-*.png`           | Íconos |
+| `icon-*.png`           | Íconos de la app (pantalla de inicio) |
+| `fonts/`               | Fuente Atkinson Hyperlegible Next (pesos 700 y 800), guardada para usar sin internet |
+
+## Diseño visual
+
+- **Fuente:** Atkinson Hyperlegible Next, del Braille Institute, diseñada para baja visión:
+  letras parecidas (I/l/1, O/0) bien diferenciadas.
+- **Íconos:** silueta de trazo grueso en un solo color (blanco o negro, igual que el texto),
+  para máximo contraste y el mismo estilo en todos los teléfonos.
+- **Tamaños:** se calculan sobre el lado corto de la pantalla, así que se ve bien en
+  teléfonos chicos, grandes y en horizontal.
+
+## Créditos y licencias
+
+- **Atkinson Hyperlegible Next**: © Braille Institute of America. Licencia
+  [SIL Open Font License 1.1](https://openfontlicense.org). Archivos obtenidos de Fontsource.
+- **Tabler Icons**: © Paweł Kuna. Licencia [MIT](https://github.com/tabler/tabler-icons/blob/main/LICENSE).
 
 ## Pendiente
 
