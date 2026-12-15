@@ -11,7 +11,32 @@ está preguntando. El sí / no lo responde con la cabeza, por eso no está en la
 
 ---
 
-## Cómo se usa
+## Modos
+
+La app tiene tres formas de uso. Las opciones, frases, colores y Ayuda son las mismas en
+los tres.
+
+| Modo | Para quién | Cómo funciona |
+|------|------------|---------------|
+| **Barrido** (por defecto) | Ve poco, no puede apuntar, no debe tener que contar | Toda la pantalla es un botón; la app recorre las opciones y se toca para elegir |
+| **Pulsaciones** | No puede apuntar, pero cuenta y recuerda bien | N toques seguidos = opción N; luego un toque más para confirmar |
+| **Cuadrícula** | Ve bien y puede apuntar con la mano | Cuadros con emoji; se toca directo la opción |
+
+### Cambiar de modo
+
+- **En el teléfono:** mantener presionado el ícono de *Mi voz* en la pantalla de inicio y
+  elegir *Barrido*, *Pulsaciones* o *Cuadrícula*. El modo queda guardado.
+- **A distancia:** cambiar `modoPorDefecto` en `CONFIG` (en `index.html`), subir `VERSION`
+  en `sw.js` y publicar. Cuando el teléfono abra la app con internet, ese cambio manda
+  sobre lo que se haya elegido antes en el teléfono (gana lo último que se cambió).
+- **Para probar:** agregar `?modo=pulsaciones` (o `barrido`, `cuadricula`) a la dirección.
+
+### Señal de sonido
+
+Mientras la app habla o suena un pitido, aparece abajo a la izquierda un **parlante en un
+círculo azul con borde blanco**, para quien no oye o no sabe si está sonando algo.
+
+## Cómo se usa (modo barrido)
 
 1. **Tocar** la pantalla en reposo ("Toca") inicia el recorrido.
 2. La app muestra cada **categoría** a pantalla completa (color fuerte, ícono y palabra
@@ -26,6 +51,28 @@ está preguntando. El sí / no lo responde con la cabeza, por eso no está en la
 
 **Ayuda:** mantener presionado **3 segundos** en cualquier momento hace sonar una alarma,
 vibra y dice "¡Vengan, por favor!". Nunca queda bloqueada.
+
+## Modo pulsaciones
+
+1. Tocar tantas veces como el número de la categoría (cada toque suena y el número se ve
+   grande arriba; la fila correspondiente se destaca).
+2. Tras 1,5 s sin tocar, la app dice la categoría y pide **un toque para confirmar**.
+   Si no se confirma en 5 s, se cancela y se puede volver a contar.
+3. Dentro de la categoría, lo mismo con la opción. Al confirmar, dice la frase.
+4. Si se toca más veces que opciones, dice "No hay".
+5. Dentro de una categoría, si no se toca nada por 10 s, vuelve a las categorías.
+
+## Modo cuadrícula
+
+- Primera pantalla: las categorías, *Otra cosa* y un cuadro amarillo de **Ayuda**.
+- Al tocar una categoría aparecen sus opciones y un cuadro **Volver**.
+- Al tocar una opción, se muestra a pantalla completa y dice la frase 2 veces.
+- Se elige el cuadro donde se **apoyó** el dedo. Sin tocar nada por 20 s dentro de una
+  categoría, vuelve a la primera pantalla.
+
+En los tres modos, **mantener presionado 3 s** en cualquier parte es Ayuda, y tras un
+mensaje la pantalla queda bloqueada 4 s y vuelve sola al inicio a los 8 s (o antes con
+un toque).
 
 ### Opciones
 
@@ -87,7 +134,7 @@ Todo está en [`index.html`](index.html), al inicio del `<script>`:
 
 | Objeto        | Qué contiene |
 |---------------|--------------|
-| `CONFIG`      | Velocidades, vueltas, antirrebote, tiempo para Ayuda, velocidad de voz, repeticiones |
+| `CONFIG`      | Modo por defecto, velocidades, vueltas, antirrebote, tiempo para Ayuda, voz, tiempos de pulsaciones y cuadrícula |
 | `ATAJOS`      | Opciones de un toque al inicio del primer nivel (vacío a propósito) |
 | `CATEGORIAS`  | Cada categoría con `palabra`, `icono`, `color`, `tono` (Hz) y sus `opciones` |
 | `OTRA_COSA`   | Última opción del primer nivel |
@@ -96,13 +143,14 @@ Todo está en [`index.html`](index.html), al inicio del `<script>`:
 Cada opción tiene esta forma:
 
 ```js
-{ palabra: 'Agua', icono: 'droplet', color: '#0050ff', frase: 'Quiero agua' }
+{ palabra: 'Agua', icono: 'droplet', emoji: '💧', color: '#0050ff', frase: 'Quiero agua' }
 ```
 
 - `palabra`: lo que se ve y se dice durante el recorrido (corto). El tamaño de la letra se
   ajusta solo para que la palabra entre completa, sin cortarla.
 - `frase`: lo que dice al elegirla, 2 veces.
-- `icono`: nombre de un ícono del objeto `ICONOS` (ver abajo).
+- `icono`: nombre de un ícono del objeto `ICONOS` (ver abajo). Se usa en el modo barrido.
+- `emoji`: se usa en los modos cuadrícula y pulsaciones.
 - `inicial`: en lugar de `icono`, muestra una o dos letras grandes. Se usa para las
   personas (`inicial: 'G'`), porque un mismo ícono de persona no las distingue.
 - `color`: fondo. El texto queda blanco o negro, el que contraste más (WCAG). El fondo se
@@ -131,6 +179,12 @@ copiados dentro de `index.html`, en el objeto `ICONOS`, para que funcionen sin i
 | `msMantenerAyuda`      | 3000  | Tiempo presionado para Ayuda |
 | `velocidadVoz`         | 0.85  | 1 = normal |
 | `repeticionesAlElegir` | 2     | Veces que dice la frase elegida |
+| `modoPorDefecto`       | `'barrido'` | Modo con el que abre la app (ver "Cambiar de modo") |
+| `msEsperaPulsos`       | 1500  | Pausa sin tocar que cierra la cuenta de toques |
+| `msConfirmar`          | 5000  | Tiempo para confirmar; si no, se cancela |
+| `msInactivoPulsos`     | 10000 | Sin tocar dentro de una categoría: vuelve a las categorías |
+| `msAntirrebotePulsos`  | 150   | Antirrebote en pulsaciones (más corto, porque se toca rápido) |
+| `msInactivoCuadricula` | 20000 | Sin tocar dentro de una categoría: vuelve a la primera pantalla |
 
 ### Probar velocidades sin tocar código
 
@@ -188,7 +242,7 @@ No cambiarlas sin conversarlo: cada una responde a una limitación concreta.
 |------------------------|--------|
 | `index.html`           | Toda la app: HTML, CSS y JS |
 | `sw.js`                | Service worker (copia sin internet). Subir `VERSION` en cada publicación |
-| `manifest.webmanifest` | Instalación como app: pantalla completa, vertical |
+| `manifest.webmanifest` | Instalación como app: pantalla completa, vertical, y accesos directos a cada modo |
 | `icon-*.png`           | Íconos de la app (pantalla de inicio) |
 | `fonts/`               | Fuente Atkinson Hyperlegible Next (pesos 700 y 800), guardada para usar sin internet |
 

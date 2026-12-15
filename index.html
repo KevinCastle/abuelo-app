@@ -33,10 +33,54 @@
              text-transform: uppercase; overflow-wrap: normal; word-break: normal; hyphens: none; }
   #pantalla.elegido { animation: parpadeo .4s 4; }
   @keyframes parpadeo { 50% { filter: brightness(1.8); } }
+  [hidden] { display: none !important; }
+  /* Señal visual de que la app está sonando (voz o pitidos): para quien no oye o no sabe si suena.
+     Abajo a la izquierda: arriba taparía la categoría y el lado derecho el abuelo no lo ve. */
+  #sonido { position: fixed; left: 3vmin; bottom: 3vmin; width: clamp(3.2rem, 15vmin, 7rem); aspect-ratio: 1;
+            border-radius: 50%; background: #0050d0; border: clamp(3px, .9vmin, 6px) solid #fff; color: #fff;
+            padding: 2.6vmin; z-index: 10; pointer-events: none; box-shadow: 0 0 0 2px rgba(0,0,0,.35); }
+  #sonido svg { display: block; width: 100%; height: 100%; }
+  .emoji { font-family: 'Noto Color Emoji', 'Apple Color Emoji', 'Segoe UI Emoji', sans-serif; line-height: 1; }
+  .inicial { font-weight: 800; line-height: 1; display: flex; align-items: center; justify-content: center;
+             width: 1.5em; aspect-ratio: 1; border-radius: 50%; border: .09em solid currentColor; }
+
+  /* ----- Cuadrícula ----- */
+  #cuadricula { position: fixed; inset: 0; background: #111; color: #fff; display: flex; flex-direction: column;
+                padding: 2.5vmin; gap: 2.5vmin; }
+  #cuadricula .titulo { font-weight: 800; font-size: clamp(1.1rem, 5.5vmin, 2.4rem); padding: 1vmin 1.5vmin 0; }
+  #cuadricula .celdas { flex: 1; min-height: 0; display: grid; grid-auto-rows: 1fr; gap: 2.5vmin; }
+  .celda { border-radius: 4vmin; display: flex; flex-direction: column; align-items: center; justify-content: center;
+           gap: 2cqmin; padding: 3cqmin; text-align: center; overflow: hidden; container-type: size; min-height: 0; }
+  .celda .emoji { font-size: 12vmin; font-size: 44cqmin; }
+  .celda .inicial { font-size: 9vmin; font-size: 30cqmin; }
+  .celda .inicial.dos { font-size: 7vmin; font-size: 22cqmin; }
+  .celda .texto { font-size: 5vmin; font-size: 12cqmin; font-weight: 800; line-height: 1.05; }
+  .celda.activa { outline: 1.4vmin solid #fff; outline-offset: -1.4vmin; }
+
+  /* ----- Pulsaciones ----- */
+  #pulsos { position: fixed; inset: 0; background: #111; color: #fff; display: flex; flex-direction: column;
+            padding: 3vmin 4vmin; gap: 1.5vmin; }
+  #pulsos .cabeza { display: flex; align-items: center; justify-content: space-between; gap: 3vmin; min-height: 20vmin; }
+  #pulsos .titulo { font-size: clamp(1.1rem, 6vmin, 2.6rem); font-weight: 800; text-transform: uppercase; }
+  #pulsos .cuenta { font-size: clamp(3rem, 22vmin, 10rem); font-weight: 800; line-height: 1; }
+  #pulsos .estado { min-height: 1.3em; font-size: clamp(1rem, 5vmin, 2rem); font-weight: 700; color: #ffd000; }
+  #pulsos .filas { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 1.5vmin; }
+  .fila { flex: 1; min-height: 0; max-height: 24vmin; display: flex; align-items: center; gap: 3.5vmin; border-radius: 3vmin;
+          padding: 0 4vmin; transition: opacity .2s, transform .2s; }
+  .fila .n { font-size: clamp(1.6rem, 10vmin, 4rem); font-weight: 800; min-width: 1.1em; }
+  .fila .emoji { font-size: clamp(1.6rem, 9vmin, 4rem); }
+  .fila .inicial { font-size: clamp(.9rem, 4.5vmin, 2rem); }
+  .fila .texto { font-size: clamp(1.1rem, 6.5vmin, 2.8rem); font-weight: 800; line-height: 1.05; }
+  .fila.apagada { opacity: .3; }
+  .fila.marcada { outline: 1vmin solid #fff; outline-offset: -1vmin; transform: scale(1.02); }
+  #pulsos .pie { font-size: clamp(.85rem, 3.8vmin, 1.4rem); opacity: .75; padding-left: clamp(3.8rem, 17vmin, 8rem); min-height: clamp(3.2rem, 15vmin, 7rem); display: flex; align-items: center; }
 </style>
 </head>
 <body>
 <div id="pantalla"><div id="ruta"></div><div id="icono"></div><div id="palabra">Toca</div></div>
+<div id="cuadricula" hidden></div>
+<div id="pulsos" hidden></div>
+<div id="sonido" hidden aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 8a5 5 0 0 1 0 8"/> <path d="M17.7 5a9 9 0 0 1 0 14"/> <path d="M6 15h-2a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 1 -1h2l3.5 -4.5a.8 .8 0 0 1 1.5 .5v14a.8 .8 0 0 1 -1.5 .5l-3.5 -4.5"/></svg></div>
 
 <script>
 /* ===================== CONFIGURACIÓN ===================== */
@@ -71,6 +115,7 @@ const ICONOS = {
 };
 
 const CONFIG = {
+  modoPorDefecto: 'barrido',   // 'barrido', 'pulsaciones' o 'cuadricula' (ver MODOS más abajo)
   msPorCategoria: 2500,     // velocidad del primer nivel (categorías y atajos)
   msPorOpcion: 2500,        // velocidad dentro de una categoría
   vueltasMaximas: 2,        // vueltas sin elegir antes de volver a reposo
@@ -78,6 +123,13 @@ const CONFIG = {
   msMantenerAyuda: 3000,    // mantener presionado = ayuda (en cualquier nivel)
   velocidadVoz: 0.85,
   repeticionesAlElegir: 2,
+  // Pulsaciones
+  msEsperaPulsos: 1500,       // pausa sin tocar que cierra la cuenta de toques
+  msConfirmar: 5000,          // tiempo para el toque de confirmación; si no llega, se cancela
+  msInactivoPulsos: 10000,    // dentro de una categoría, sin tocar nada: vuelve a las categorías
+  msAntirrebotePulsos: 150,   // más corto que en barrido, porque se toca rápido
+  // Cuadrícula
+  msInactivoCuadricula: 20000,
 };
 
 /* Atajos: aparecen primero, se eligen con un solo toque. Ajustar según lo que más pida. */
@@ -85,44 +137,44 @@ const ATAJOS = [];
 
 /* Categorías: cada una con su color y su tono, para reconocerlas sin escuchar todo */
 const CATEGORIAS = [
-  { palabra: 'Necesito', icono: 'pray', color: '#086e7c', tono: 520, opciones: [
-    { palabra: 'Agua',                  icono: 'droplet', color: '#0050ff', frase: 'Quiero agua' },
-    { palabra: 'Comida',                icono: 'tools-kitchen-2', color: '#ff8c00', frase: 'Tengo hambre' },
-    { palabra: 'Baño',                  icono: 'toilet-paper', color: '#00a000', frase: 'Necesito ir al baño' },
-    { palabra: 'Crema en las piernas',  icono: 'bottle', color: '#c8006c', frase: 'Necesito crema en las piernas' },
+  { palabra: 'Necesito', icono: 'pray', emoji: '🙏', color: '#086e7c', tono: 520, opciones: [
+    { palabra: 'Agua',                  icono: 'droplet', emoji: '💧', color: '#0050ff', frase: 'Quiero agua' },
+    { palabra: 'Comida',                icono: 'tools-kitchen-2', emoji: '🍽️', color: '#ff8c00', frase: 'Tengo hambre' },
+    { palabra: 'Baño',                  icono: 'toilet-paper', emoji: '🚽', color: '#00a000', frase: 'Necesito ir al baño' },
+    { palabra: 'Crema en las piernas',  icono: 'bottle', emoji: '🧴', color: '#c8006c', frase: 'Necesito crema en las piernas' },
   ]},
-  { palabra: 'Me siento', icono: 'heart', color: '#b00020', tono: 660, opciones: [
-    { palabra: 'Dolor',    icono: 'bandage', color: '#d00000', frase: 'Me duele algo' },
-    { palabra: 'Frío',     icono: 'snowflake', color: '#0090ff', frase: 'Tengo frío' },
-    { palabra: 'Calor',    icono: 'sun', color: '#ff5a00', frase: 'Tengo calor' },
-    { palabra: 'Incómodo', icono: 'mood-sad', color: '#8a5a00', frase: 'Estoy incómodo' },
-    { palabra: 'Cansado',  icono: 'zzz', color: '#5a3cc8', frase: 'Estoy cansado' },
+  { palabra: 'Me siento', icono: 'heart', emoji: '❤️', color: '#b00020', tono: 660, opciones: [
+    { palabra: 'Dolor',    icono: 'bandage', emoji: '🤕', color: '#d00000', frase: 'Me duele algo' },
+    { palabra: 'Frío',     icono: 'snowflake', emoji: '🥶', color: '#0090ff', frase: 'Tengo frío' },
+    { palabra: 'Calor',    icono: 'sun', emoji: '🥵', color: '#ff5a00', frase: 'Tengo calor' },
+    { palabra: 'Incómodo', icono: 'mood-sad', emoji: '😣', color: '#8a5a00', frase: 'Estoy incómodo' },
+    { palabra: 'Cansado',  icono: 'zzz', emoji: '😴', color: '#5a3cc8', frase: 'Estoy cansado' },
   ]},
-  { palabra: 'Personas', icono: 'users', color: '#7a00b0', tono: 800, opciones: [
-    { palabra: 'Enfermera', icono: 'nurse', color: '#00715f', frase: 'Llamen a la enfermera' },
+  { palabra: 'Personas', icono: 'users', emoji: '👥', color: '#7a00b0', tono: 800, opciones: [
+    { palabra: 'Enfermera', icono: 'nurse', emoji: '👩‍⚕️', color: '#00715f', frase: 'Llamen a la enfermera' },
     { palabra: 'Gretty',    inicial: 'G',   color: '#c000c0', frase: 'Llamen a Gretty' },
     { palabra: 'María',     inicial: 'MT',  color: '#0060d0', frase: 'Llamen a María' },
     { palabra: 'Maritza',   inicial: 'M',   color: '#b84400', frase: 'Llamen a Maritza' },
   ]},
-  { palabra: 'Quiero', icono: 'star', color: '#e08400', tono: 960, opciones: [
-    { palabra: 'Acostarme',  icono: 'bed', color: '#3050c0', frase: 'Quiero acostarme' },
-    { palabra: 'Sentarme',   icono: 'armchair', color: '#8a5a00', frase: 'Quiero sentarme' },
-    { palabra: 'Subir las piernas', icono: 'arrow-big-up', color: '#006a78', frase: 'Quiero subir las piernas' },
-    { palabra: 'Televisión', icono: 'device-tv', color: '#202020', frase: 'Quiero ver televisión' },
-    { palabra: 'Música',     icono: 'music', color: '#c00070', frase: 'Quiero escuchar música' },
-    { palabra: 'Salir',      icono: 'door-exit', color: '#007000', frase: 'Quiero salir' },
+  { palabra: 'Quiero', icono: 'star', emoji: '⭐', color: '#e08400', tono: 960, opciones: [
+    { palabra: 'Acostarme',  icono: 'bed', emoji: '🛏️', color: '#3050c0', frase: 'Quiero acostarme' },
+    { palabra: 'Sentarme',   icono: 'armchair', emoji: '🪑', color: '#8a5a00', frase: 'Quiero sentarme' },
+    { palabra: 'Subir las piernas', icono: 'arrow-big-up', emoji: '🦵', color: '#006a78', frase: 'Quiero subir las piernas' },
+    { palabra: 'Televisión', icono: 'device-tv', emoji: '📺', color: '#202020', frase: 'Quiero ver televisión' },
+    { palabra: 'Música',     icono: 'music', emoji: '🎵', color: '#c00070', frase: 'Quiero escuchar música' },
+    { palabra: 'Salir',      icono: 'door-exit', emoji: '🚪', color: '#007000', frase: 'Quiero salir' },
   ]},
 ];
 
 /* Último del primer nivel: para todo lo que no está, que le pregunten con sí / no */
-const OTRA_COSA = { palabra: 'Otra cosa', icono: 'question-mark', color: '#505050', frase: 'Quiero decir otra cosa. Pregúntenme.' };
+const OTRA_COSA = { palabra: 'Otra cosa', icono: 'question-mark', emoji: '❓', color: '#505050', frase: 'Quiero decir otra cosa. Pregúntenme.' };
 
 /* Último paso dentro de cada categoría: vuelve a las categorías sin decir nada */
-const VOLVER = { palabra: 'Volver', icono: 'arrow-big-left', color: '#46505a', volver: true };
+const VOLVER = { palabra: 'Volver', icono: 'arrow-big-left', emoji: '⬅️', color: '#46505a', volver: true };
 
-const REPOSO = { palabra: 'Toca', icono: 'hand-finger', color: '#000000' };
+const REPOSO = { palabra: 'Toca', icono: 'hand-finger', emoji: '👆', color: '#000000' };
 
-const AYUDA = { palabra: 'Ayuda', icono: 'bell-ringing', color: '#ffd000', frase: '¡Vengan, por favor!', alarma: true };
+const AYUDA = { palabra: 'Ayuda', icono: 'bell-ringing', emoji: '🔔', color: '#ffd000', frase: '¡Vengan, por favor!', alarma: true };
 /* ========================================================= */
 
 const NIVEL_RAIZ = [...ATAJOS, ...CATEGORIAS, OTRA_COSA];
@@ -175,7 +227,15 @@ function pitido(freq = 880, ms = 120, vol = 0.3, retraso = 0) {
   o.frequency.value = freq; g.gain.value = vol;
   o.connect(g).connect(audioCtx.destination);
   o.start(t0); o.stop(t0 + ms / 1000);
+  finPitidos = Math.max(finPitidos, Date.now() + (retraso * 1000) + ms);
 }
+/* Muestra el parlante mientras habla la voz o suena un pitido */
+let finPitidos = 0;
+const $son = document.getElementById('sonido');
+setInterval(() => {
+  const suena = speechSynthesis.speaking || Date.now() < finPitidos;
+  if ($son.hidden === suena) $son.hidden = !suena;
+}, 120);
 function alarma() { for (let k = 0; k < 6; k++) pitido(k % 2 ? 1200 : 900, 250, 0.6, k * 0.3); }
 function entrarCategoria(tono) { pitido(tono, 90, 0.35); pitido(tono * 1.5, 140, 0.35, 0.12); }
 function vibrar(p) { if (navigator.vibrate) navigator.vibrate(p); }
@@ -192,7 +252,7 @@ const contraste = (a, b) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
 
 /* Fondo con degradado muy suave (un paso más claro arriba, un paso más oscuro abajo).
    El texto es blanco o negro según cuál contrasta mejor en el peor punto del degradado. */
-function pintar(hex) {
+function fondo(hex) {
   const c = rgb(hex), l = luminancia(c);
   const textoBlanco = contraste(l, 1) >= contraste(l, 0);
   /* El degradado se carga hacia el lado que ayuda al texto: con texto blanco va de apenas
@@ -201,9 +261,11 @@ function pintar(hex) {
   const [claro, oscuro] = textoBlanco
     ? [mezclar(c, 255, 0.08), mezclar(c, 0, 0.28)]
     : [mezclar(c, 255, 0.28), mezclar(c, 0, 0.08)];
-  $p.style.backgroundColor = hex;
-  $p.style.backgroundImage = `linear-gradient(165deg, ${css(claro)}, ${css(oscuro)})`;
-  $p.style.color = textoBlanco ? '#fff' : '#000';
+  return { imagen: `linear-gradient(165deg, ${css(claro)}, ${css(oscuro)})`, texto: textoBlanco ? '#fff' : '#000' };
+}
+function pintar(hex) {
+  const f = fondo(hex);
+  $p.style.backgroundColor = hex; $p.style.backgroundImage = f.imagen; $p.style.color = f.texto;
 }
 /* Ícono: un dibujo de ICONOS o, si la opción tiene 'inicial', esa letra grande (para personas) */
 function dibujarIcono(op) {
@@ -243,12 +305,50 @@ function mostrar(op, ruta = '') {
 addEventListener('resize', ajustarPalabra);
 if (document.fonts) document.fonts.ready.then(ajustarPalabra);
 
+/* ================== MODOS ==================
+   barrido:     toda la pantalla es un botón; la app recorre las opciones (para el abuelo).
+   pulsaciones: N toques seguidos = opción N, y un toque más para confirmar.
+   cuadricula:  cuadros con emoji; se toca directo la opción.
+   El modo sale de: ?modo= en la dirección (accesos directos del ícono) > lo guardado en el
+   teléfono > CONFIG.modoPorDefecto. Si cambias modoPorDefecto y publicas, ese cambio manda
+   sobre lo que se eligió antes en el teléfono (gana lo último que se cambió). */
+const MODOS = ['barrido', 'pulsaciones', 'cuadricula'];
+const q = new URLSearchParams(location.search);
+function elegirModo() {
+  let guardado = null;
+  try { guardado = JSON.parse(localStorage.getItem('mivoz-modo')); } catch (_) {}
+  const pedido = q.get('modo');
+  if (MODOS.includes(pedido)) {
+    try { localStorage.setItem('mivoz-modo', JSON.stringify({ modo: pedido, base: CONFIG.modoPorDefecto })); } catch (_) {}
+    q.delete('modo');                            // la dirección queda limpia; el modo ya está guardado
+    history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : ''));
+    return pedido;
+  }
+  if (guardado && guardado.base === CONFIG.modoPorDefecto && MODOS.includes(guardado.modo)) return guardado.modo;
+  return MODOS.includes(CONFIG.modoPorDefecto) ? CONFIG.modoPorDefecto : 'barrido';
+}
+
+/* Solo una vista a la vez: la pantalla grande (barrido y mensajes), la cuadrícula o la lista de pulsaciones */
+const $cuad = document.getElementById('cuadricula');
+const $puls = document.getElementById('pulsos');
+function vista(cual) {
+  $p.hidden = cual !== 'pantalla';
+  $cuad.hidden = cual !== 'cuadricula';
+  $puls.hidden = cual !== 'pulsos';
+}
+
+/* Emoji o inicial, para cuadrícula y pulsaciones */
+function figura(op) {
+  if (op.inicial) return `<span class="inicial${op.inicial.length > 1 ? ' dos' : ''}">${op.inicial}</span>`;
+  return `<span class="emoji">${op.emoji || ''}</span>`;
+}
+
 /* ---------- Barrido en dos niveles ---------- */
 let lista = null, categoria = null, idx = -1, vueltas = 0, timer = null;
 
 function iniciar(nuevaLista, cat) {
   clearTimeout(timer);
-  lista = nuevaLista; categoria = cat; idx = -1; vueltas = 0;
+  lista = nuevaLista; categoria = cat; idx = -1; vueltas = 0; mensaje = false;
   timer = setTimeout(avanzar, cat ? 450 : 0);   // pequeña pausa tras el tono de entrada
 }
 function avanzar() {
@@ -262,22 +362,140 @@ function avanzar() {
   timer = setTimeout(avanzar, categoria ? CONFIG.msPorOpcion : CONFIG.msPorCategoria);
 }
 function reposo() { clearTimeout(timer); timer = null; lista = null; categoria = null; idx = -1; mostrar(null); }
+function sonidoVolver() { vibrar(80); pitido(700, 90, 0.35); pitido(470, 140, 0.35, 0.12); }
 
-/* Se elige lo que estaba en pantalla AL APOYAR el dedo (aunque cuente al soltar):
-   si tarda en levantar la mano y el barrido avanzó, no se elige la opción siguiente. */
-let alApoyar = null;   // null = estaba en reposo; si no, { op, cat }
-function toque() {
-  if (!alApoyar) { pitido(660); iniciar(NIVEL_RAIZ, null); return; }
-  const { op, cat } = alApoyar;
-  if (!op) return;                               // tocó durante la pausa de entrada
-  if (op.opciones) { vibrar(80); entrarCategoria(op.tono); iniciar([...op.opciones, VOLVER], op); }
-  else if (op.volver) { vibrar(80); pitido(700, 90, 0.35); pitido(470, 140, 0.35, 0.12); iniciar(NIVEL_RAIZ, null); }
-  else elegir(op, cat ? cat.palabra : '');
+const barrido = {
+  antirrebote: () => CONFIG.msAntirrebote,
+  inicio() { vista('pantalla'); if (timer === null) { mensaje = false; mostrar(null); } },
+  detener() { clearTimeout(timer); timer = null; lista = null; categoria = null; idx = -1; },
+  /* Se elige lo que estaba en pantalla AL APOYAR el dedo (aunque cuente al soltar):
+     si tarda en levantar la mano y el barrido avanzó, no se elige la opción siguiente. */
+  capturar: () => timer === null ? null : { op: lista[idx], cat: categoria },
+  tocar(ctx) {
+    if (!ctx) { pitido(660); iniciar(NIVEL_RAIZ, null); return; }
+    const { op, cat } = ctx;
+    if (!op) return;                             // tocó durante la pausa de entrada
+    if (op.opciones) { vibrar(80); entrarCategoria(op.tono); iniciar([...op.opciones, VOLVER], op); }
+    else if (op.volver) { sonidoVolver(); iniciar(NIVEL_RAIZ, null); }
+    else elegir(op, cat ? cat.palabra : '');
+  },
+};
+
+/* ---------- Cuadrícula: se toca directo el cuadro ---------- */
+let cuadCategoria = null, timerCuad = null;
+function dibujarCuadricula() {
+  const items = cuadCategoria ? [...cuadCategoria.opciones, VOLVER] : [...NIVEL_RAIZ, AYUDA];
+  const cols = innerWidth > innerHeight ? 3 : 2;
+  const resto = items.length % cols;
+  $cuad.innerHTML = `<div class="titulo">${cuadCategoria ? cuadCategoria.palabra : 'Toca lo que quieres decir'}</div>
+    <div class="celdas" style="grid-template-columns:repeat(${cols},1fr)">${items.map((op, k) => {
+      const f = fondo(op.color);
+      const ancho = resto && k === items.length - 1 ? ` style="grid-column:span ${cols - resto + 1};` : ' style="';
+      return `<div class="celda" data-i="${k}"${ancho}background-color:${op.color};background-image:${f.imagen};color:${f.texto}">
+        ${figura(op)}<span class="texto">${op.palabra}</span></div>`;
+    }).join('')}</div>`;
+  $cuad._items = items;
 }
+function cuadInactividad() {
+  clearTimeout(timerCuad);
+  if (cuadCategoria) timerCuad = setTimeout(() => { cuadCategoria = null; dibujarCuadricula(); }, CONFIG.msInactivoCuadricula);
+}
+const cuadricula = {
+  antirrebote: () => CONFIG.msAntirrebote,
+  inicio() { mensaje = false; cuadCategoria = null; dibujarCuadricula(); vista('cuadricula'); },
+  detener() { clearTimeout(timerCuad); },
+  capturar(e) {
+    if (mensaje) return { mensaje: true };
+    const celda = e.target.closest && e.target.closest('.celda');
+    return celda ? { op: $cuad._items[+celda.dataset.i], celda } : null;
+  },
+  tocar(ctx) {
+    if (!ctx) return;                            // tocó entre cuadros
+    if (ctx.mensaje) { this.inicio(); return; }
+    const { op, celda } = ctx;
+    if (op.opciones) {
+      celda.classList.add('activa'); vibrar(80); entrarCategoria(op.tono); decir(op.palabra);
+      setTimeout(() => { cuadCategoria = op; dibujarCuadricula(); cuadInactividad(); }, 250);
+    } else if (op.volver) {
+      sonidoVolver(); cuadCategoria = null; dibujarCuadricula(); clearTimeout(timerCuad);
+    } else {
+      elegir(op, cuadCategoria ? cuadCategoria.palabra : '');
+    }
+  },
+};
 
-let bloqueadoHasta = 0;
+/* ---------- Pulsaciones: N toques = opción N, y un toque más para confirmar ---------- */
+const pul = { categoria: null, cuenta: 0, pendiente: null, tCuenta: null, tConfirmar: null, tInactivo: null };
+const pulLista = () => pul.categoria ? pul.categoria.opciones : NIVEL_RAIZ;
+function dibujarPulsos(estado = '') {
+  const items = pulLista();
+  const marcada = pul.pendiente ? items.indexOf(pul.pendiente) : pul.cuenta - 1;
+  $puls.innerHTML = `<div class="cabeza"><div class="titulo">${pul.categoria ? pul.categoria.palabra : 'Toca las veces del número'}</div>
+      <div class="cuenta">${pul.cuenta || (pul.pendiente ? marcada + 1 : '')}</div></div>
+    <div class="estado">${estado}</div>
+    <div class="filas">${items.map((op, k) => {
+      const f = fondo(op.color);
+      const clase = marcada < 0 ? '' : (k === marcada ? ' marcada' : ' apagada');
+      return `<div class="fila${clase}" style="background-color:${op.color};background-image:${f.imagen};color:${f.texto}">
+        <span class="n">${k + 1}</span>${figura(op)}<span class="texto">${op.palabra}</span></div>`;
+    }).join('')}</div>
+    <div class="pie">Mantén presionado 3 segundos para pedir ayuda</div>`;
+}
+function pulInactividad() {
+  clearTimeout(pul.tInactivo);
+  if (pul.categoria) pul.tInactivo = setTimeout(() => {   // sin tocar nada un rato: vuelve a las categorías
+    if (pul.cuenta || pul.pendiente) return;
+    sonidoVolver(); decir('Volver'); pul.categoria = null; dibujarPulsos();
+  }, CONFIG.msInactivoPulsos);
+}
+function pulCancelar() {
+  pul.pendiente = null; pitido(300, 160, 0.3); dibujarPulsos(); pulInactividad();
+}
+function pulContar() {                           // pasó la pausa sin más toques: se interpreta el número
+  const n = pul.cuenta, items = pulLista();
+  pul.cuenta = 0;
+  if (n > items.length) { decir('No hay'); dibujarPulsos('No hay ' + n); pulInactividad(); return; }
+  pul.pendiente = items[n - 1];
+  decir(pul.pendiente.palabra);
+  dibujarPulsos('Toca una vez para confirmar');
+  clearTimeout(pul.tConfirmar);
+  pul.tConfirmar = setTimeout(pulCancelar, CONFIG.msConfirmar);
+}
+const pulsaciones = {
+  antirrebote: () => CONFIG.msAntirrebotePulsos,
+  inicio() {
+    mensaje = false; this.detener();
+    Object.assign(pul, { categoria: null, cuenta: 0, pendiente: null });
+    dibujarPulsos(); vista('pulsos');
+  },
+  detener() { clearTimeout(pul.tCuenta); clearTimeout(pul.tConfirmar); clearTimeout(pul.tInactivo); },
+  capturar: () => mensaje ? { mensaje: true } : {},
+  tocar(ctx) {
+    if (ctx.mensaje) { this.inicio(); return; }
+    clearTimeout(pul.tInactivo);
+    if (pul.pendiente) {                         // toque de confirmación
+      const op = pul.pendiente;
+      clearTimeout(pul.tConfirmar); pul.pendiente = null;
+      if (op.opciones) { vibrar(80); entrarCategoria(op.tono); pul.categoria = op; dibujarPulsos(); pulInactividad(); }
+      else elegir(op, pul.categoria ? pul.categoria.palabra : '');
+      return;
+    }
+    pul.cuenta++;
+    pitido(480 + 70 * Math.min(pul.cuenta, 8), 70, 0.35);   // cada toque suena un poco más agudo
+    dibujarPulsos();
+    clearTimeout(pul.tCuenta);
+    pul.tCuenta = setTimeout(pulContar, CONFIG.msEsperaPulsos);
+  },
+};
+
+const MODO = elegirModo();
+const modo = { barrido, pulsaciones, cuadricula }[MODO];
+
+/* ---------- Elegir: mensaje grande a pantalla completa, en todos los modos ---------- */
+let bloqueadoHasta = 0, mensaje = false;
 function elegir(op, ruta = '') {
-  clearTimeout(timer); timer = null; lista = null; categoria = null; idx = -1;
+  barrido.detener(); cuadricula.detener(); pulsaciones.detener();
+  vista('pantalla'); mensaje = true;
   mostrar(op, ruta);
   void $p.offsetWidth; $p.classList.add('elegido');
   vibrar([200, 100, 200]);
@@ -286,19 +504,20 @@ function elegir(op, ruta = '') {
   timerFrase = setTimeout(() => decir(op.frase, CONFIG.repeticionesAlElegir), op.alarma ? 1900 : 0);
   bloqueadoHasta = Date.now() + 4000;            // evita que un toque extra cambie el mensaje
   clearTimeout(timerReposo);
-  timerReposo = setTimeout(() => { if (timer === null) mostrar(null); }, 8000);
+  timerReposo = setTimeout(() => { if (mensaje) { mensaje = false; modo.inicio(); } }, 8000);
 }
 let timerReposo = null, timerFrase = null;
 
 /* ---------- Entrada: toque al soltar, pulsación larga = Ayuda ---------- */
 let ultimoToque = 0, presionando = false, timerAyuda = null, ayudaDisparada = false, ayudaSinSonido = false;
+let alApoyar = null;
 
-$p.addEventListener('pointerdown', e => {
+document.addEventListener('pointerdown', e => {
   e.preventDefault();
   if (!e.isPrimary) return;                      // ignora la palma / segundo dedo
   pedirPantallaEncendida();
   if (audioCtx) audio();                         // reanuda el audio si Android lo suspendió
-  alApoyar = timer === null ? null : { op: lista[idx], cat: categoria };
+  alApoyar = modo.capturar(e);
   presionando = true; ayudaDisparada = false;
   clearTimeout(timerAyuda);
   timerAyuda = setTimeout(() => {
@@ -309,7 +528,7 @@ $p.addEventListener('pointerdown', e => {
     ayudaSinSonido = !!(navigator.userActivation && !navigator.userActivation.hasBeenActive);
     elegir(AYUDA);
   }, CONFIG.msMantenerAyuda);
-});
+}, { passive: false });
 function soltar(e) {
   if (!presionando || !e.isPrimary) return;
   presionando = false; clearTimeout(timerAyuda);
@@ -318,13 +537,14 @@ function soltar(e) {
     return;
   }
   const ahora = Date.now();
-  if (ahora - ultimoToque < CONFIG.msAntirrebote || ahora < bloqueadoHasta) return;
+  if (ahora - ultimoToque < modo.antirrebote() || ahora < bloqueadoHasta) return;
   ultimoToque = ahora;
-  toque();
+  modo.tocar(alApoyar);
 }
-$p.addEventListener('pointerup', soltar);
-$p.addEventListener('pointercancel', e => { if (!e.isPrimary) return; presionando = false; clearTimeout(timerAyuda); });
+document.addEventListener('pointerup', soltar);
+document.addEventListener('pointercancel', e => { if (!e.isPrimary) return; presionando = false; clearTimeout(timerAyuda); });
 document.addEventListener('contextmenu', e => e.preventDefault());
+addEventListener('resize', () => { if (MODO === 'cuadricula' && !$cuad.hidden) dibujarCuadricula(); });
 
 /* ---------- Mantener pantalla encendida ---------- */
 let wakeLock = null;
@@ -342,11 +562,10 @@ if ('serviceWorker' in navigator) {
 }
 
 /* Ajustes rápidos por URL para probar: ?cat=2000&op=4000 */
-const q = new URLSearchParams(location.search);
 if (q.get('cat')) CONFIG.msPorCategoria = +q.get('cat');
 if (q.get('op'))  CONFIG.msPorOpcion   = +q.get('op');
 
-mostrar(null);   // pantalla inicial
+modo.inicio();   // pantalla inicial del modo elegido
 </script>
 </body>
 </html>
