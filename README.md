@@ -79,11 +79,11 @@ vibra y dice "¡Vengan, por favor!". Nunca queda bloqueada.
    Si no se confirma en 5 s, se cancela y se puede volver a contar.
 3. Dentro de la categoría, lo mismo con la opción. Al confirmar, dice la frase.
 4. Si se toca más veces que opciones, dice "No hay".
-5. Dentro de una categoría, si no se toca nada por 10 s, vuelve a las categorías.
+5. La última fila de cada categoría es **Volver**. También vuelve al inicio tras 10 s de inactividad.
 
 ## Modo cuadrícula
 
-- Primera pantalla: las categorías, *Otra cosa* y un cuadro amarillo de **Ayuda**.
+- Primera pantalla: las categorías, *Otra cosa*, *Me equivoqué* y un cuadro amarillo de **Ayuda**.
 - Al tocar una categoría aparecen sus opciones y un cuadro **Volver**.
 - Al tocar una opción, se muestra a pantalla completa y dice la frase 2 veces.
 - Se elige el cuadro donde se **apoyó** el dedo. Sin tocar nada por 20 s dentro de una
@@ -91,7 +91,19 @@ vibra y dice "¡Vengan, por favor!". Nunca queda bloqueada.
 
 En los tres modos, **mantener presionado 3 s** en cualquier parte es Ayuda, y tras un
 mensaje la pantalla queda bloqueada 4 s y vuelve sola al inicio a los 8 s (o antes con
-un toque).
+un toque). La excepción es Ayuda si se activa la repetición opcional.
+
+**Corregir una elección.** Si entró en otra categoría, puede elegir *Volver* al final
+de la lista. Si ya dijo una frase, puede elegir *Me equivoqué* en el inicio (opción 7).
+Se escucha la corrección y, si hay Telegram configurado, se envía un nuevo aviso
+que cita la última frase de esta sesión. El original se conserva. Después de Ayuda,
+otra corrección o una recarga, se dice y envía solo «Me equivoqué». Nunca cancela Ayuda.
+
+**Alarma repetida opcional.** Con `CONFIG.repetirAyuda` en `true`, Ayuda se queda
+en pantalla y vuelve a sonar cada 15 segundos hasta tocar **Ayuda atendida** en el
+teléfono. Mientras tanto, los toques normales no cambian de pantalla. La repetición
+es local. Telegram recibe la solicitud y una confirmación silenciosa al atenderla.
+La app debe permanecer abierta y activa. Al cerrarla se interrumpe la repetición.
 
 ### Opciones
 
@@ -102,6 +114,8 @@ un toque).
 | Personas   | Enfermera, Gretty (G), María (MT), Maritza (M)   |
 | Quiero     | Acostarme, Sentarme, Subir las piernas, Televisión, Música, Salir |
 | Otra cosa  | Dice "Quiero decir otra cosa. Pregúntenme." para que le pregunten con sí / no |
+| Quiero decir | Te quiero, Gracias, Estoy bien, Estoy triste, Quiero compañía, Tengo miedo, Quiero hablar |
+| Me equivoqué | Comunica que la elección anterior fue un error |
 
 ---
 
@@ -110,6 +124,7 @@ un toque).
 La app puede enviar cada elección a un grupo de Telegram, para que la familia sepa qué ha ido
 pidiendo aunque esté lejos, por ejemplo *"💧 Necesito › Agua"* o *"🔔 AYUDA: pidió que vengan"*.
 El grupo queda como historial. **Viene apagado:** sin configurar, la app no envía nada.
+Las siete frases de *Quiero decir* también se comparten si los avisos están activos.
 Cada familia usa **su propio bot**, que crea en Telegram; el código no trae ninguno.
 
 - Lo normal llega **sin sonido**. **Ayuda llega con sonido.** No silencien el grupo, porque
@@ -118,6 +133,8 @@ Cada familia usa **su propio bot**, que crea en Telegram; el código no trae nin
   (revisa cada minuto). Si llega tarde, el mensaje dice a qué hora se eligió y cuánto se retrasó.
 - **No reemplaza la alarma de la casa.** Es para estar informados. Con cortes de luz e
   internet, una Ayuda puede llegar horas después.
+- **Ayuda tiene prioridad** sobre los avisos pendientes, sin interrumpir un envío en curso.
+  Si se llena la cola de 300 avisos, se descarta primero el mensaje normal más antiguo.
 
 ### Configurarlo (una vez)
 
@@ -222,7 +239,8 @@ Todo está en [`index.html`](index.html), al inicio del `<script>`:
 | `CONFIG`      | Modo por defecto, velocidades, vueltas, antirrebote, tiempo para Ayuda, voz, tiempos de pulsaciones y cuadrícula |
 | `ATAJOS`      | Opciones de un toque al inicio del primer nivel (vacío a propósito) |
 | `CATEGORIAS`  | Cada categoría con `palabra`, `icono`, `color`, `tono` (Hz) y sus `opciones` |
-| `OTRA_COSA`   | Última opción del primer nivel |
+| `OTRA_COSA`   | Petición abierta en la quinta posición |
+| `QUIERO_DECIR` | Frases personales en la sexta posición |
 | `AYUDA`       | Lo que pasa al mantener presionado |
 
 Cada opción tiene esta forma:
@@ -262,6 +280,7 @@ copiados dentro de `index.html`, en el objeto `ICONOS`, para que funcionen sin i
 | `vueltasMaximas`       | 2     | Vueltas sin elegir antes de volver a reposo |
 | `msAntirrebote`        | 350   | Ignora toques más seguidos que esto (temblor) |
 | `msMantenerAyuda`      | 3000  | Tiempo presionado para Ayuda |
+| `repetirAyuda` | `false` | Repetir cada 15 s hasta confirmar en el teléfono |
 | `velocidadVoz`         | 0.85  | 1 = normal |
 | `repeticionesAlElegir` | 2     | Veces que dice la frase elegida |
 | `modoPorDefecto`       | `'barrido'` | Modo con el que abre la app (ver "Cambiar de modo") |

@@ -37,6 +37,8 @@
   #palabra { width: 100%; font-size: 12vmin; font-weight: 800; line-height: 1.02; letter-spacing: .01em;
              text-transform: uppercase; overflow-wrap: normal; word-break: normal; hyphens: none; }
   #pantalla.elegido { animation: parpadeo .4s 4; }
+  #atendida { position: fixed; right: 3vmin; bottom: 3vmin; padding: 3vmin; border-radius: 1rem;
+              background: #111; color: #fff; font: 700 clamp(1.2rem, 5vmin, 2.5rem) Atkinson, sans-serif; }
   @keyframes parpadeo { 50% { filter: brightness(1.8); } }
   [hidden] { display: none !important; }
   /* Señal visual de que la app está sonando (voz o pitidos): para quien no oye o no sabe si suena.
@@ -81,12 +83,21 @@
   .fila.apagada { opacity: .3; }
   .fila.marcada { outline: 1vmin solid #fff; outline-offset: -1vmin; transform: scale(1.02); }
   #pulsos .pie { font-size: clamp(.85rem, 3.8vmin, 1.4rem); opacity: .75; }
+  @media (orientation: landscape) {
+    #pulsos .cabeza { min-height: 12vmin; }
+    #pulsos .cuenta { font-size: 12vmin; }
+    #pulsos .filas { gap: 1vmin; }
+    .fila { container-type: size; }
+    .fila .n, .fila .emoji { font-size: min(9vmin, 78cqh); }
+    .fila .texto { font-size: min(6.5vmin, 72cqh); }
+  }
 </style>
 </head>
 <body>
 <div id="pantalla"><div id="ruta"></div><div id="icono"></div><div id="palabra">Toca</div></div>
 <div id="cuadricula" hidden></div>
 <div id="pulsos" hidden></div>
+<button id="atendida" hidden>Ayuda atendida</button>
 <div id="sonido" hidden aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 8a5 5 0 0 1 0 8"/> <path d="M17.7 5a9 9 0 0 1 0 14"/> <path d="M6 15h-2a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 1 -1h2l3.5 -4.5a.8 .8 0 0 1 1.5 .5v14a.8 .8 0 0 1 -1.5 .5l-3.5 -4.5"/></svg></div>
 
 <script>
@@ -95,6 +106,8 @@
    Para agregar uno: buscarlo en tabler.io/icons (estilo outline), copiar lo que está dentro de <svg> y
    ponerlo aquí con su nombre. Luego usar ese nombre en 'icono'. */
 const ICONOS = {
+  // Dibujo local para la conversación, disponible también sin conexión.
+  'message-circle': '<path d="M3 12a9 9 0 1 1 4 7.5L3 21l1.5 -4A9 9 0 0 1 3 12z"/> <path d="M8 10h8M8 14h5"/>',
   'armchair': '<path d="M5 11a2 2 0 0 1 2 2v2h10v-2a2 2 0 1 1 4 0v4a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-4a2 2 0 0 1 2 -2"/> <path d="M5 11v-5a3 3 0 0 1 3 -3h8a3 3 0 0 1 3 3v5"/> <path d="M6 19v2"/> <path d="M18 19v2"/>',
   'arrow-big-left': '<path d="M20 15h-8v3.586a1 1 0 0 1 -1.707 .707l-6.586 -6.586a1 1 0 0 1 0 -1.414l6.586 -6.586a1 1 0 0 1 1.707 .707v3.586h8a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1"/>',
   'arrow-big-up': '<path d="M9 20v-8h-3.586a1 1 0 0 1 -.707 -1.707l6.586 -6.586a1 1 0 0 1 1.414 0l6.586 6.586a1 1 0 0 1 -.707 1.707h-3.586v8a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1"/>',
@@ -129,6 +142,7 @@ const CONFIG = {
   vueltasMaximas: 2,        // vueltas sin elegir antes de volver a reposo
   msAntirrebote: 350,       // ignora toques demasiado seguidos (temblor)
   msMantenerAyuda: 3000,    // mantener presionado = ayuda (en cualquier nivel)
+  repetirAyuda: false,      // repetir cada 15 s hasta confirmar en el teléfono
   velocidadVoz: 0.85,
   repeticionesAlElegir: 2,
   // Pulsaciones
@@ -177,8 +191,19 @@ const CATEGORIAS = [
   ]},
 ];
 
-/* Último del primer nivel: para todo lo que no está, que le pregunten con sí / no */
+/* Para todo lo que no está, que le pregunten con sí / no */
 const OTRA_COSA = { palabra: 'Otra cosa', icono: 'question-mark', emoji: '❓', color: '#505050', frase: 'Quiero decir otra cosa. Pregúntenme.' };
+
+/* Se agrega al final para conservar las posiciones que ya aprendió. */
+const QUIERO_DECIR = { palabra: 'Quiero decir', icono: 'message-circle', emoji: '💬', color: '#005c99', tono: 1120, opciones: [
+  { palabra: 'Te quiero',       icono: 'heart', emoji: '❤️', color: '#b00048', frase: 'Te quiero' },
+  { palabra: 'Gracias',         icono: 'pray', emoji: '🙏', color: '#8a5a00', frase: 'Gracias' },
+  { palabra: 'Estoy bien',      icono: 'sun', emoji: '😊', color: '#007000', frase: 'Estoy bien' },
+  { palabra: 'Estoy triste',    icono: 'mood-sad', emoji: '😢', color: '#3050c0', frase: 'Estoy triste' },
+  { palabra: 'Quiero compañía', icono: 'users', emoji: '🤗', color: '#7a00b0', frase: 'Quiero compañía' },
+  { palabra: 'Tengo miedo',     icono: 'mood-sad', emoji: '😰', color: '#8a4000', frase: 'Tengo miedo' },
+  { palabra: 'Quiero hablar',   icono: 'message-circle', emoji: '🗣️', color: '#006a78', frase: 'Quiero hablar' },
+] };
 
 /* Último paso dentro de cada categoría: vuelve a las categorías sin decir nada */
 const VOLVER = { palabra: 'Volver', icono: 'arrow-big-left', emoji: '⬅️', color: '#46505a', volver: true };
@@ -188,7 +213,8 @@ const REPOSO = { palabra: 'Toca', icono: 'hand-finger', emoji: '👆', color: '#
 const AYUDA = { palabra: 'Ayuda', icono: 'bell-ringing', emoji: '🔔', color: '#ffd000', frase: '¡Vengan, por favor!', alarma: true };
 /* ========================================================= */
 
-const NIVEL_RAIZ = [...ATAJOS, ...CATEGORIAS, OTRA_COSA];
+const CORREGIR = { palabra: 'Me equivoqué', icono: 'arrow-big-left', emoji: '↩️', color: '#46505a', frase: 'Me equivoqué' };
+const NIVEL_RAIZ = [...ATAJOS, ...CATEGORIAS, OTRA_COSA, QUIERO_DECIR, CORREGIR];
 
 const $p = document.getElementById('pantalla');
 const $r = document.getElementById('ruta');
@@ -430,7 +456,7 @@ const cuadricula = {
 
 /* ---------- Pulsaciones: N toques = opción N, y un toque más para confirmar ---------- */
 const pul = { categoria: null, cuenta: 0, pendiente: null, tCuenta: null, tConfirmar: null, tInactivo: null };
-const pulLista = () => pul.categoria ? pul.categoria.opciones : NIVEL_RAIZ;
+const pulLista = () => pul.categoria ? [...pul.categoria.opciones, VOLVER] : NIVEL_RAIZ;
 function dibujarPulsos(estado = '') {
   const items = pulLista();
   const marcada = pul.pendiente ? items.indexOf(pul.pendiente) : pul.cuenta - 1;
@@ -481,6 +507,7 @@ const pulsaciones = {
       const op = pul.pendiente;
       clearTimeout(pul.tConfirmar); pul.pendiente = null;
       if (op.opciones) { vibrar(80); entrarCategoria(op.tono); pul.categoria = op; dibujarPulsos(); pulInactividad(); }
+      else if (op.volver) { sonidoVolver(); this.inicio(); }
       else elegir(op, pul.categoria ? pul.categoria.palabra : '');
       return;
     }
@@ -497,6 +524,19 @@ const modo = { barrido, pulsaciones, cuadricula }[MODO];
 
 /* ---------- Elegir: mensaje grande a pantalla completa, en todos los modos ---------- */
 let bloqueadoHasta = 0, mensaje = false;
+const atendida = document.getElementById('atendida');
+let repeticionAyuda = null;
+atendida.addEventListener('click', () => {
+  if (atendida.hidden) return;
+  clearInterval(repeticionAyuda);
+  atendida.hidden = true;
+  clearTimeout(timerFrase);
+  speechSynthesis.cancel();
+  ultimaAyudaAviso = 0;
+  encolar('✅ Ayuda marcada como atendida en el teléfono', true, true);
+  bloqueadoHasta = 0;
+  modo.inicio();
+});
 function elegir(op, ruta = '') {
   barrido.detener(); cuadricula.detener(); pulsaciones.detener();
   vista('pantalla'); mensaje = true;
@@ -509,6 +549,16 @@ function elegir(op, ruta = '') {
   avisar(op, ruta);
   bloqueadoHasta = Date.now() + 4000;            // evita que un toque extra cambie el mensaje
   clearTimeout(timerReposo);
+  if (op.alarma && CONFIG.repetirAyuda) {
+    atendida.hidden = false;
+    clearInterval(repeticionAyuda);
+    repeticionAyuda = setInterval(() => {
+      alarma();
+      vibrar([200, 100, 200]);
+      timerFrase = setTimeout(() => decir(AYUDA.frase), 1900);
+    }, 15000);
+    return;
+  }
   timerReposo = setTimeout(() => { if (mensaje) { mensaje = false; modo.inicio(); } }, 8000);
 }
 let timerReposo = null, timerFrase = null;
@@ -556,13 +606,18 @@ async function detectarGrupo(bot) {
     alert('Mi voz: sin internet. Abre el enlace otra vez cuando haya conexión.');
   }
 }
-let ultimaAyudaAviso = 0;
+let ultimaAyudaAviso = 0, ultimoMensaje = '';
 function avisar(op, ruta) {
   if (op.alarma) {
+    ultimoMensaje = '';
     if (Date.now() - ultimaAyudaAviso < 15000) return;   // la Ayuda sin sonido se repite al soltar: un solo aviso
     ultimaAyudaAviso = Date.now();
     encolar('🔔 AYUDA: pidió que vengan', false, true);
+  } else if (op === CORREGIR) {
+    encolar(ultimoMensaje ? '↩️ Me equivoqué al decir “' + ultimoMensaje + '”' : '↩️ Me equivoqué', CONFIG.avisosSilenciosos, false);
+    ultimoMensaje = '';
   } else {
+    ultimoMensaje = op.frase;
     encolar(`${op.emoji || '👤'} ${ruta ? ruta + ' › ' : ''}${op.palabra}\n“${op.frase}”`, CONFIG.avisosSilenciosos, false);
   }
 }
@@ -570,7 +625,11 @@ function encolar(texto, silencioso, ayuda) {
   if (!leer(AVISO, null)) return;
   const cola = leer(COLA, []);
   cola.push({ t: Date.now(), texto, silencioso, ayuda });
-  guardar(COLA, cola.slice(-MAX_COLA));
+  if (cola.length > MAX_COLA) {
+    const normal = cola.findIndex(ev => !ev.ayuda);
+    cola.splice(normal < 0 ? 0 : normal, 1);
+  }
+  guardar(COLA, cola);
   enviarCola();
 }
 function hora(t) { return new Date(t).toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' }); }
@@ -586,16 +645,21 @@ async function enviarCola() {
     for (;;) {
       const cola = leer(COLA, []);
       if (!cola.length) break;
-      const ev = cola[0], tarde = Date.now() - ev.t;
+      // Elegir al enviar conserva el orden entre alertas y respeta el envío en curso.
+      const ev = cola.find(item => item.ayuda) || cola[0], tarde = Date.now() - ev.t;
       let texto = ev.texto;
       if (tarde > 2 * 60000) texto += `\n⏱ Lo eligió a las ${hora(ev.t)} (hora del teléfono). Llega con ${retraso(tarde)} de retraso por falta de internet.`;
       const r = await fetch(`https://api.telegram.org/bot${cfg.bot}/sendMessage`, {
         method: 'POST',
-        body: new URLSearchParams({ chat_id: cfg.chat, text: texto, disable_notification: ev.silencioso && !ev.ayuda }),
+        body: new URLSearchParams({ chat_id: cfg.chat, text: texto, disable_notification: ev.silencioso }),
       });
       if (r.status === 429 || r.status >= 500) break;   // Telegram pide esperar: se reintenta luego
       const resto = leer(COLA, []);                     // ok, o error de configuración: se saca de la cola
-      if (resto.length && resto[0].t === ev.t) guardar(COLA, resto.slice(1));
+      const i = resto.findIndex(item => item.t === ev.t && item.texto === ev.texto);
+      if (i >= 0) {
+        resto.splice(i, 1);
+        guardar(COLA, resto);
+      }
     }
   } catch (_) { /* sin internet: queda en la cola */ }
   enviando = false;
@@ -609,6 +673,7 @@ let ultimoToque = 0, presionando = false, timerAyuda = null, ayudaDisparada = fa
 let alApoyar = null;
 
 document.addEventListener('pointerdown', e => {
+  if (e.target === atendida) return;
   e.preventDefault();
   if (!e.isPrimary) return;                      // ignora la palma / segundo dedo
   pedirPantallaEncendida();
@@ -633,7 +698,7 @@ function soltar(e) {
     return;
   }
   const ahora = Date.now();
-  if (ahora - ultimoToque < modo.antirrebote() || ahora < bloqueadoHasta) return;
+  if (!atendida.hidden || ahora - ultimoToque < modo.antirrebote() || ahora < bloqueadoHasta) return;
   ultimoToque = ahora;
   modo.tocar(alApoyar);
 }
