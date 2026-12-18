@@ -114,7 +114,7 @@ La app debe permanecer abierta y activa. Al cerrarla se interrumpe la repetició
 | Personas   | Enfermera, Gretty (G), María (MT), Maritza (M)   |
 | Quiero     | Acostarme, Sentarme, Subir las piernas, Televisión, Música, Salir |
 | Otra cosa  | Dice "Quiero decir otra cosa. Pregúntenme." para que le pregunten con sí / no |
-| Quiero decir | Te quiero, Gracias, Estoy bien, Estoy triste, Quiero compañía, Tengo miedo, Quiero hablar |
+| Quiero decir | Te quiero, Gracias, Estoy bien, Estoy triste, Quiero compañía |
 | Me equivoqué | Comunica que la elección anterior fue un error |
 
 ---
@@ -124,7 +124,7 @@ La app debe permanecer abierta y activa. Al cerrarla se interrumpe la repetició
 La app puede enviar cada elección a un grupo de Telegram, para que la familia sepa qué ha ido
 pidiendo aunque esté lejos, por ejemplo *"💧 Necesito › Agua"* o *"🔔 AYUDA: pidió que vengan"*.
 El grupo queda como historial. **Viene apagado:** sin configurar, la app no envía nada.
-Las siete frases de *Quiero decir* también se comparten si los avisos están activos.
+Las cinco frases de *Quiero decir* también se comparten si los avisos están activos.
 Cada familia usa **su propio bot**, que crea en Telegram; el código no trae ninguno.
 
 - Lo normal llega **sin sonido**. **Ayuda llega con sonido.** No silencien el grupo, porque
@@ -191,7 +191,10 @@ no está en el código (el repositorio es público) y se entrega por el enlace.
 ## Instalar en el teléfono (Android)
 
 1. Abrir https://kevincastle.github.io/abuelo-app/ en **Chrome**, con internet.
-2. Menú ⋮ → **Agregar a la pantalla principal** (o "Instalar app").
+2. Tocar **Instalar** en el aviso flotante y confirmar. Si Chrome todavía no ofrece
+   el diálogo, usar el menú ⋮ → **Agregar a la pantalla principal** (o "Instalar app").
+   El aviso se oculta al cerrarlo o al empezar a usar la página. Para volver a verlo,
+   recargar en el navegador. No aparece al abrir la aplicación instalada desde su ícono.
 3. **Descargar la voz en español para usar sin internet:**
    Ajustes → Texto a voz (o "Salida de texto a voz") → Motor de Google →
    Instalar datos de voz → Español. Los menús cambian según la marca del teléfono.
@@ -210,8 +213,9 @@ no está en el código (el repositorio es público) y se entrega por el enlace.
 
 ### Consejos para quien lo cuida
 
-- La pantalla no se apaga mientras la app está abierta: conviene tener el teléfono
-  **cargando** cerca de él.
+- Mi voz pide mantener la pantalla encendida mientras está visible. El teléfono puede
+  denegarlo por batería baja o ahorro de energía. Comprobar que la pantalla sigue
+  encendida pasado el tiempo de apagado habitual y tener el cargador cerca.
 - Si apoya la mano y se activa Ayuda sin querer, avisar para ajustar el tiempo
   (`msMantenerAyuda`).
 - Anotar qué opciones usa, cuáles busca y no encuentra, y si las velocidades le alcanzan.
@@ -333,7 +337,9 @@ No cambiarlas sin conversarlo: cada una responde a una limitación concreta.
   - después de elegir, la pantalla queda bloqueada 4 s para que un toque extra no cambie
     el mensaje.
 - **Ayuda con pulsación larga**, disponible en cualquier nivel y nunca bloqueada.
-- **Pantalla siempre encendida** (Wake Lock API).
+- **Pantalla encendida** mediante Screen Wake Lock cuando el sistema lo permite.
+  Si se libera el bloqueo con la app visible, se vuelve a pedir a los 3 segundos.
+  También se comprueba al tocar y al volver a primer plano.
 - **Voz:** `speechSynthesis`, prefiere es-VE → es-US → es-419 → es-MX → es-CO, a 0.85.
   En Android, Chrome normalmente ofrece una sola voz por idioma: la elegida en los
   ajustes de texto a voz del sistema.
