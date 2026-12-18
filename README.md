@@ -97,8 +97,8 @@ un toque).
 
 | Categoría  | Opciones                                         |
 |------------|--------------------------------------------------|
-| Necesito   | Agua, Comida, Baño, Crema en las piernas         |
-| Me siento  | Dolor, Frío, Calor, Incómodo, Cansado            |
+| Necesito   | Agua, Comida, Baño, Silencio                     |
+| Me siento  | Calambres, Dolor, Frío, Calor, Incómodo, Cansado |
 | Personas   | Enfermera, Gretty (G), María (MT), Maritza (M)   |
 | Quiero     | Acostarme, Sentarme, Subir las piernas, Televisión, Música, Salir |
 | Otra cosa  | Dice "Quiero decir otra cosa. Pregúntenme." para que le pregunten con sí / no |

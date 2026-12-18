@@ -1,5 +1,5 @@
 // Cambia VERSION cada vez que publiques cambios para que el teléfono los descargue
-const VERSION = 'mivoz-v8';
+const VERSION = 'mivoz-v9';
 const ARCHIVOS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png',
   './fonts/atkinson-700.woff2', './fonts/atkinson-800.woff2'];
 
