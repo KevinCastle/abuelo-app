@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#14584E">
+  <meta name="referrer" content="no-referrer">
+  <title>Vincular teléfono · TataCare Voz</title>
+  <link rel="icon" href="../icon-192.png">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <style>
+    @font-face { font-family: Atkinson; src: url('../fonts/atkinson-700.woff2') format('woff2'); font-weight: 700; font-display: swap; }
+    @font-face { font-family: Atkinson; src: url('../fonts/atkinson-800.woff2') format('woff2'); font-weight: 800; font-display: swap; }
+    * { box-sizing: border-box; }
+    :root { color-scheme: light; font-family: Atkinson, system-ui, sans-serif; color: #183e37; background: #faf6ef; }
+    body { margin: 0; padding: 24px 20px max(32px, env(safe-area-inset-bottom)); line-height: 1.5; }
+    main { max-width: 580px; margin: 0 auto; }
+    a { color: #14584e; text-underline-offset: 3px; }
+    .back { display: inline-flex; align-items: center; min-height: 44px; margin-bottom: 20px; }
+    header { display: flex; align-items: center; gap: 14px; margin-bottom: 26px; }
+    header img { border-radius: 16px; }
+    header p { margin: 0; }
+    .eyebrow { font-size: .8rem; letter-spacing: .08em; text-transform: uppercase; color: #496b62; }
+    .brand { font-size: 1.25rem; font-weight: 800; }
+    h1 { font-size: clamp(1.8rem, 7vw, 2.5rem); line-height: 1.1; margin: 0 0 14px; letter-spacing: -.02em; }
+    h2 { font-size: 1.3rem; margin: 0 0 10px; line-height: 1.2; }
+    p { margin: 0 0 16px; }
+    .intro { color: #496056; margin-bottom: 22px; }
+    .notice { padding: 15px 18px; border-left: 4px solid #a16c16; background: #fff0d2; border-radius: 0 12px 12px 0; margin-bottom: 20px; color: #664613; }
+    .card { background: #fff; border: 1px solid #d5e0da; border-radius: 22px; padding: clamp(20px, 5vw, 30px); box-shadow: 0 7px 22px #183e3707; }
+    .step { display: block; color: #567167; font-size: .85rem; margin-bottom: 10px; }
+    label { display: block; font-size: 1rem; font-weight: 800; margin-bottom: 7px; }
+    input { width: 100%; min-width: 0; border: 2px solid #819d92; border-radius: 10px; padding: 12px; font: inherit; color: #183e37; background: #fff; }
+    #code { font-size: clamp(1.25rem, 5.5vw, 1.75rem); letter-spacing: .12em; text-transform: uppercase; }
+    .hint { font-size: .9rem; color: #536b61; margin-top: 8px; }
+    .field { margin: 22px 0; }
+    .optional { font-weight: 700; color: #536b61; }
+    button { min-height: 48px; padding: 12px 18px; border: 2px solid transparent; border-radius: 11px; font: inherit; font-weight: 800; cursor: pointer; line-height: 1.3; }
+    .primary { background: #14584e; color: #faf6ef; width: 100%; }
+    .secondary { background: #edf4ef; color: #14584e; border-color: #b8cec3; }
+    .danger { background: #fff; color: #8e2b22; border-color: #a94a40; }
+    button:hover { filter: brightness(.94); }
+    button:disabled { cursor: wait; opacity: .55; }
+    :is(button, a, input):focus-visible { outline: 3px solid #ac7118; outline-offset: 4px; }
+    #code[aria-invalid="true"] { border-color: #a93125; }
+    .scanner-options { border-top: 1px solid #dce6df; margin-top: 24px; padding-top: 22px; }
+    .scanner-options button { width: 100%; }
+    #camera { width: 100%; max-height: 320px; margin: 12px 0; background: #183e37; border-radius: 12px; }
+    #stop-scan { margin-top: 4px; }
+    #status { margin: 20px 0 0; border-radius: 12px; }
+    #status:not(:empty) { padding: 14px 18px; background: #e3f0e7; color: #174d38; }
+    #status[data-tone="error"] { background: #fcece7; color: #8c291d; }
+    #paired-label { margin: 16px 0 4px; font-size: 1.25rem; overflow-wrap: anywhere; }
+    #paired-date { color: #536b61; font-size: .9rem; }
+    .success { display: inline-block; border-radius: 20px; padding: 5px 12px; background: #e3f0e7; color: #174d38; font-size: .85rem; margin-bottom: 18px; }
+    #disconnect-panel { margin-top: 24px; padding-top: 20px; border-top: 1px solid #dce6df; }
+    #disconnect-panel button { margin-top: 10px; width: 100%; }
+    .continue { display: flex; justify-content: center; margin-top: 24px; min-height: 44px; align-items: center; }
+    footer { margin-top: 26px; color: #536b61; font-size: .9rem; }
+    [hidden] { display: none !important; }
+    @media (max-width: 360px) { body { padding-inline: 14px; } .card { padding: 20px 16px; } }
+  </style>
+  <script src="../voice-sync.js" defer></script>
+  <script src="pair.js" defer></script>
+</head>
+<body>
+  <main>
+    <a class="back" href="../">← Volver a TataCare Voz</a>
+    <header>
+      <img src="../icon-192.png" width="58" height="58" alt="">
+      <div><p class="eyebrow">Para quien cuida</p><p class="brand">TataCare Voz</p></div>
+    </header>
+    <h1>Vincular este teléfono</h1>
+    <p class="intro">Comparte Ayuda y las frases de las categorías que el propietario active para cada cuidador en TataCare.</p>
+    <p id="browser-notice" class="notice" hidden>Estás en el navegador. Si ya instalaste Voz, ábrela desde su icono y toca «Vincular con TataCare» en el tablero para guardar la conexión en la app.</p>
+    <section id="unpaired" class="card" aria-labelledby="pair-title">
+      <span class="step">Prepara el código en TataCare</span>
+      <h2 id="pair-title">Introduce el código temporal</h2>
+      <p>En la ficha de tu familiar, abre <strong>Más → TataCare Voz</strong> y genera un código de vinculación.</p>
+      <form id="pair-form">
+        <div class="field">
+          <label for="code">Código de 10 caracteres</label>
+          <input id="code" name="code" type="text" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="24" required aria-describedby="code-hint" placeholder="ABCDE 12345">
+          <p id="code-hint" class="hint">Puedes escribirlo con espacios o guiones. Solo sirve una vez y caduca en cinco minutos.</p>
+        </div>
+        <div class="field">
+          <label for="alias">Nombre de este teléfono <span class="optional">(opcional)</span></label>
+          <input id="alias" name="alias" type="text" maxlength="40" autocomplete="off" placeholder="Por ejemplo, teléfono del abuelo" aria-describedby="alias-hint">
+          <p id="alias-hint" class="hint">Ayuda a reconocerlo en TataCare. Máximo 40 caracteres.</p>
+        </div>
+        <button id="pair-button" class="primary" type="submit">Vincular teléfono</button>
+      </form>
+      <div class="scanner-options">
+        <button id="start-scan" class="secondary" type="button" hidden>Escanear QR de TataCare</button>
+        <p id="scan-support" class="hint">También puedes escribir el código que aparece junto al QR.</p>
+        <div id="scanner" hidden>
+          <video id="camera" autoplay playsinline muted aria-label="Vista de la cámara para leer el QR"></video>
+          <p id="scan-status" class="hint" role="status" aria-live="polite">Apunta al QR generado en TataCare.</p>
+          <button id="stop-scan" class="secondary" type="button">Cerrar cámara</button>
+        </div>
+      </div>
+    </section>
+    <section id="paired" class="card" hidden aria-labelledby="paired-title">
+      <span class="success">Teléfono vinculado</span>
+      <h2 id="paired-title" tabindex="-1">La conexión está preparada</h2>
+      <p id="paired-label"></p>
+      <p id="paired-date"></p>
+      <p>Ayuda tiene prioridad y se reintenta al recuperar la conexión. Las demás frases solo se envían con internet y si alguien eligió su categoría. La voz y la alarma siguen disponibles sin internet.</p>
+      <a class="continue" href="../">Abrir TataCare Voz →</a>
+      <div id="disconnect-panel">
+        <p>Para retirar el acceso de este teléfono, también puedes revocarlo desde la ficha en <strong>Más → TataCare Voz</strong>.</p>
+        <button id="disconnect" class="danger" type="button">Desconectar este teléfono</button>
+        <div id="disconnect-confirm" hidden>
+          <p>¿Quieres desconectar esta instalación? Para volver a conectarla necesitarás un código nuevo de TataCare.</p>
+          <button id="cancel-disconnect" class="secondary" type="button">Conservar conexión</button>
+          <button id="confirm-disconnect" class="danger" type="button">Sí, desconectar</button>
+        </div>
+      </div>
+    </section>
+    <p id="status" role="status" aria-live="polite" aria-atomic="true"></p>
+    <footer>Vincular un teléfono no da acceso a medicamentos, documentos ni a la ficha médica desde TataCare Voz.</footer>
+  </main>
+</body>
+</html>

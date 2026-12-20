@@ -1,4 +1,4 @@
-# Mi voz
+# TataCare Voz
 
 App web (PWA) de comunicación aumentativa con **un solo botón**: toda la pantalla.
 Está hecha para una persona que tuvo un ACV, que entiende todo pero no puede hablar,
@@ -7,7 +7,52 @@ usa solo la mano izquierda, ve muy borroso y no ve el lado derecho del campo vis
 Sirve para que pueda **iniciar** la conversación y decir qué necesita cuando nadie le
 está preguntando. El sí / no lo responde con la cabeza, por eso no está en la app.
 
-**App publicada:** https://kevincastle.github.io/abuelo-app/
+- **Dominio activo** — https://voz.tatacare.app/
+- **Pruebas en Vercel** — https://tatacare-voz.vercel.app/
+- **Instalación anterior** — https://kevincastle.github.io/abuelo-app/
+
+### Cambio de teléfono o dominio
+
+Antes de cambiar el acceso de la familia, comprobar que el dominio de destino abre con HTTPS.
+Instalar desde ese dominio definitivo. Cada origen tiene su propia caché y sus propios datos.
+Los mensajes pendientes y la conexión de Telegram no se transfieren con el cambio de nombre.
+Comprobar los pendientes en la instalación anterior y volver a conectar los avisos en la nueva
+si se utilizaban. Probar con la familia la voz sin conexión y la alarma antes de retirar
+el acceso anterior. Conservar el icono anterior como respaldo sin usar ambos para el mismo pedido.
+La vinculación requiere que ambas aplicaciones tengan publicada la fase 2.
+
+## Vincular Voz a una ficha de TataCare
+
+1. En TataCare, el propietario abre **Más → TataCare Voz**. Elige a cada destinatario de
+   esa ficha, incluido él mismo si corresponde. Nadie se selecciona automáticamente.
+2. Cada persona elegida abre **Más → TataCare Voz** y activa los avisos en su teléfono.
+   Puede revisar sus alertas de los últimos siete días aunque no active Web Push.
+3. El propietario pulsa **Crear código de vinculación**. Caduca en cinco minutos y solo
+   sirve una vez. Crear otro invalida el anterior.
+4. Abrir la app instalada y tocar **Vincular con TataCare** arriba del tablero.
+   Para usar Voz en el navegador, abrir [Vincular este teléfono](https://voz.tatacare.app/vincular/).
+   El navegador y la app instalada pueden guardar conexiones distintas.
+5. Escanear el QR si la cámara y el navegador lo permiten, o escribir los diez caracteres.
+   Confirmar y comprobar que el dispositivo aparece en la ficha. Hacer una prueba acordada
+   con los destinatarios antes de usarla con la familia.
+
+Ayuda se comparte con los destinatarios seleccionados y conserva prioridad durante
+el silencio nocturno si llega a tiempo. Para cada persona se pueden habilitar
+Necesito, Me siento, Personas, Quiero, Otra cosa y Quiero decir. El teléfono
+consulta las categorías habilitadas antes de enviar el identificador de una
+opción. Sin conexión las frases se reproducen localmente y no se reenvían.
+Volver y Me equivoqué no se transmiten a TataCare. Telegram es independiente.
+La alarma local funciona incluso sin vínculo o sin internet.
+
+Voz reintenta hasta 100 avisos de Ayuda pendientes al volver a abrir, recuperar conexión o cada
+30 segundos mientras la app sigue activa. TataCare rechaza eventos con más de 24 horas.
+Tras dos minutos el aviso se clasifica como retrasado. El propietario puede revocar el
+dispositivo desde la ficha. Para cambiar de ficha, desconectar desde la pantalla de
+vinculación con internet. Los pendientes no se trasladan al nuevo vínculo.
+
+Para pruebas locales, servir solo los recursos públicos de Voz en `http://127.0.0.1:55742`,
+TataCare en `http://127.0.0.1:55743` y configurar `VOICE_ORIGIN` en TataCare con el origen
+de Voz. Usar una base de prueba. Ejecutar `node --test tests/*.test.mjs` en Voz.
 
 ---
 
@@ -27,7 +72,7 @@ los tres.
 Sin indicar modo, la app abre **siempre** en `modoPorDefecto` (barrido). No guarda en el
 teléfono el último modo usado, así el ícono normal nunca queda en un modo de prueba.
 
-- **En el teléfono:** mantener presionado el ícono de *Mi voz* en la pantalla de inicio y
+- **En el teléfono:** mantener presionado el ícono de *TataCare Voz* en la pantalla de inicio y
   elegir *Barrido*, *Pulsaciones* o *Cuadrícula*. Vale solo para esa vez.
 - **A distancia:** cambiar `modoPorDefecto` en `CONFIG` (en `index.html`), subir `VERSION`
   en `sw.js` y publicar. Cuando el teléfono abra la app con internet, abre en el modo nuevo.
@@ -35,16 +80,16 @@ teléfono el último modo usado, así el ícono normal nunca queda en un modo de
 
 ### Enlaces para compartir
 
-Cada enlace muestra en WhatsApp su propio título (*"Mi voz · Modo pulsaciones"*, etc.).
+Cada enlace muestra en WhatsApp su propio título (*"TataCare Voz · Modo pulsaciones"*, etc.).
 WhatsApp no ejecuta la app, solo lee el título de la página, por eso cada uno es una página
 aparte que lleva a la app.
 
 | Enlace | Título en WhatsApp | Abre |
 |--------|--------------------|------|
-| `https://kevincastle.github.io/abuelo-app/` | Mi voz · Modo barrido | Barrido |
-| `https://kevincastle.github.io/abuelo-app/pulsaciones/` | Mi voz · Modo pulsaciones | Pulsaciones |
-| `https://kevincastle.github.io/abuelo-app/cuadricula/` | Mi voz · Modo cuadrícula | Cuadrícula |
-| `https://kevincastle.github.io/abuelo-app/conectar/#bot=TOKEN` | Mi voz · Conectar avisos de Telegram | Barrido, y conecta los avisos |
+| `https://voz.tatacare.app/` | TataCare Voz · Modo barrido | Barrido |
+| `https://voz.tatacare.app/pulsaciones/` | TataCare Voz · Modo pulsaciones | Pulsaciones |
+| `https://voz.tatacare.app/cuadricula/` | TataCare Voz · Modo cuadrícula | Cuadrícula |
+| `https://voz.tatacare.app/conectar/#bot=TOKEN` | TataCare Voz · Conectar avisos de Telegram | Barrido, y conecta los avisos |
 
 A cualquiera se le puede agregar `#bot=TOKEN` (o `#bot=no`). El título nunca muestra el token:
 lo que va después de `#` no sale del teléfono. WhatsApp guarda la vista previa de cada enlace
@@ -149,12 +194,12 @@ Cada familia usa **su propio bot**, que crea en Telegram; el código no trae nin
    WhatsApp a quien esté allá):
 
    ```
-   https://kevincastle.github.io/abuelo-app/conectar/#bot=TOKEN
+   https://voz.tatacare.app/conectar/#bot=TOKEN
    ```
 
    (Si publicaste tu propia copia, usa tu dirección en lugar de esta.)
 
-   La app busca sola el grupo y avisa en el grupo *"✅ Mi voz quedó conectada en este teléfono
+   La app busca sola el grupo y avisa en el grupo *"✅ TataCare Voz quedó conectada en este teléfono
    y en el grupo «…»"*. Si algo falla, muestra un mensaje en pantalla (token inválido, grupo
    no encontrado o sin internet); repite el paso 3 y vuelve a abrir el enlace.
 
@@ -162,8 +207,8 @@ Cada familia usa **su propio bot**, que crea en Telegram; el código no trae nin
    `#bot=TOKEN&chat=ID` (el ID sale en `https://api.telegram.org/botTOKEN/getUpdates`, en
    `"chat":{"id":-100...`).
 
-La clave va después de `#`, así que no se envía a GitHub ni queda en el código. La app la
-guarda en el teléfono y la borra de la dirección. Para desconectar: `.../abuelo-app/#bot=no`.
+La clave va después de `#`, así que no se envía al alojamiento web ni queda en el código. La app la
+guarda en el teléfono y la borra de la dirección. Para desconectar: `https://voz.tatacare.app/#bot=no`.
 Si el token se filtra, en @BotFather usa `/revoke` y repite el paso 4 con el token nuevo.
 
 ### Cómo funciona
@@ -190,7 +235,7 @@ no está en el código (el repositorio es público) y se entrega por el enlace.
 
 ## Instalar en el teléfono (Android)
 
-1. Abrir https://kevincastle.github.io/abuelo-app/ en **Chrome**, con internet.
+1. Abrir https://voz.tatacare.app/ en **Chrome**, con internet.
 2. Tocar **Instalar** en el aviso flotante y confirmar. Si Chrome todavía no ofrece
    el diálogo, usar el menú ⋮ → **Agregar a la pantalla principal** (o "Instalar app").
    El aviso se oculta al cerrarlo o al empezar a usar la página. Para volver a verlo,
@@ -213,7 +258,7 @@ no está en el código (el repositorio es público) y se entrega por el enlace.
 
 ### Consejos para quien lo cuida
 
-- Mi voz pide mantener la pantalla encendida mientras está visible. El teléfono puede
+- TataCare Voz pide mantener la pantalla encendida mientras está visible. El teléfono puede
   denegarlo por batería baja o ahorro de energía. Comprobar que la pantalla sigue
   encendida pasado el tiempo de apagado habitual y tener el cargador cerca.
 - Si apoya la mano y se activa Ayuda sin querer, avisar para ajustar el tiempo
@@ -300,7 +345,7 @@ copiados dentro de `index.html`, en el objeto `ICONOS`, para que funcionen sin i
 Agregar parámetros a la dirección (no se guardan, sirven para probar):
 
 ```
-https://kevincastle.github.io/abuelo-app/?cat=3000&op=3500
+https://voz.tatacare.app/?cat=3000&op=3500
 ```
 
 ---
@@ -310,7 +355,10 @@ https://kevincastle.github.io/abuelo-app/?cat=3000&op=3500
 1. Editar `index.html` (o lo que corresponda).
 2. **Subir `VERSION` en [`sw.js`](sw.js)** (por ejemplo, `mivoz-v3` → `mivoz-v4`). Si no, el teléfono
    puede seguir mostrando la versión anterior.
-3. Hacer commit y push a `main`. GitHub Pages publica en uno o dos minutos.
+3. Desde este repositorio, comprobar con `vercel project inspect tatacare-voz` que se usa el proyecto
+   de Voz. Para una prueba, ejecutar `vercel deploy` y revisar en un navegador. Tras validar,
+   publicar con `vercel deploy --prod` en el proyecto vinculado a Voz. GitHub Pages sigue
+   su propio proceso de publicación desde `main`.
 4. En el teléfono, abrir la app **con internet** una vez y luego cerrarla y volver a abrirla.
 
 ---
@@ -377,3 +425,16 @@ No cambiarlas sin conversarlo: cada una responde a una limitación concreta.
 
 - Prueba real y ajustes según lo observado: orden, velocidades, frases y tiempo de Ayuda.
 - Ideas sin decidir: que la familia edite las opciones sin tocar código.
+
+### Pruebas móviles de desarrollo
+
+La preparación normal de https://tatacare-voz-dev.vercel.app usa
+https://tatacare-familia-dev.vercel.app con cuentas ficticias. El piloto autorizado
+usa el mismo dominio de Voz Dev con la opción explícita `--pilot` y envía Ayuda
+real a https://tatacare.app. La página de vinculación identifica ese modo.
+Cada modo usa una clave local distinta. Revoca los dispositivos del piloto desde
+TataCare antes de retirar el piloto. Para preparar
+una copia estática ya vinculada al proyecto Vercel `tatacare-voz-dev`, ejecuta
+`node scripts/prepare-mobile-dev.mjs /ruta/a/la/copia` desde este repositorio.
+El primer inicio desde el icono ofrece la vinculación si no hay dispositivo guardado.
+El acceso directo alternativo es `/vincular/`. Instala y vincula en el mismo perfil.

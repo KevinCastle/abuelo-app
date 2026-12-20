@@ -24,7 +24,48 @@ pulsación larga sobre el banner, ayuda manual Android/iOS y ocultación al inst
 Se simularon los eventos de instalación, el modo instalado y Screen Wake Lock.
 Pendiente comprobar la instalación y el tiempo de apagado en el teléfono físico.
 
+## TataCare Voz · fase 1 del piloto familiar
+
+- [x] Recuperar el [plan de integración de TataCare](../../TataCare/docs/superpowers/plans/2026-12-18-tatacare-voz.md) con ambos repositorios en carpetas hermanas.
+- [x] Renovar marca, iconos, manifiesto, enlaces de modos y caché v14 sin cambiar los gestos.
+- [x] Crear proyecto Vercel independiente. Chromium en tatacare-voz.vercel.app a 390 × 844 verificó los tres PNG del logo original con techo y corazón dentro de la burbuja, mostró el banner, no detectó errores de instalación y abrió desde caché el inicio y los tres modos.
+- [x] Asociar voz.tatacare.app al proyecto separado en Vercel.
+- [x] DNS y HTTPS verificados en voz.tatacare.app. Chromium validó instalación, iconos y arranque sin red en los tres modos con caché v14.
+- [ ] Validar instalación, voz, vibración y alarma en teléfono con la familia antes de sustituir el acceso anterior.
+- [ ] Probar Ayuda con una ficha aislada en la fase de vinculación.
 
 ## Quiero decir · v12
 
 - [x] Reducir la categoría a cinco frases. Verificado en Chromium que barrido, pulsaciones y cuadrícula conservan el orden y terminan en Volver.
+
+## Fase 2 · Vinculación y Ayuda
+
+- [x] Revisar permisos, notificaciones, esquema y ramas con cambios de Prisma.
+- [x] Implementar acceso de cuidador por código o QR, separado del menú de comunicación.
+- [x] Conectar Ayuda a TataCare con cola local independiente de Telegram.
+- [x] Verificar código, revocación, reintentos y pantalla de alarma local sin red en Chromium. Dos pruebas automatizadas de cola y desconexión pasaron.
+- [x] Datos ficticios en PostgreSQL temporal. Solo recibieron Ayuda los elegidos individualmente. Las frases ordinarias no se publicaron en TataCare.
+- [ ] Validar en teléfonos reales instalación, cámara, audio, vibración y push antes de usar con la familia. Producción sin cambios.
+
+## Prueba móvil en desarrollo
+- [x] Separar el destino de Voz por dominio y probar el aislamiento.
+- [x] Publicar https://tatacare-voz-dev.vercel.app y verificar primer inicio, service worker y Ayuda local sin red en Chromium 390 × 844. Tres pruebas de sincronización correctas.
+- [ ] Publicar Familia Dev y validar vinculación, Ayuda y revocación por HTTPS.
+
+## Piloto de Voz Dev con la ficha autorizada
+- [x] Preparar una copia explícita con --pilot, almacenamiento separado y aviso de alertas reales.
+- [x] Verificar destino y almacenamiento independientes con transporte simulado. Publicar en Voz Dev y cotejar los cinco archivos y CORS en las tres rutas.
+- [ ] Completar el vínculo en el teléfono real y validar push con destinatarios seleccionados por el propietario.
+
+## Publicar Voz y el enlace de vinculación
+- [x] Añadir acceso en el tablero sin vincular y actualizar instrucciones y caché.
+- [x] Publicar en voz.tatacare.app y comprobar /vincular/, formulario manual y separación de gestos.
+
+Publicado en voz.tatacare.app y tatacare.app. 90 pruebas del servidor, tipos y 3 pruebas del cliente correctas. CORS verificado en las tres rutas con ambos dominios y rechazo de origen externo. Chromium móvil verificó /vincular/ y el regreso al tablero con respuesta simulada. Pendiente prueba física con código real y push. Despliegue manual, sin commit.
+
+## Avisos de categorías por persona
+- [x] Consultar categorías habilitadas sin enviar frases y transmitir solo la opción final permitida.
+- [x] Verificar prioridad de Ayuda, versiones compatibles, pruebas y despliegue en voz.tatacare.app.
+
+Publicado en tatacare.app y voz.tatacare.app. Esquema verificado en desarrollo y producción, cero categorías seleccionadas inicialmente. Pruebas de TataCare (92), Voz (6), tipos y compilación correctos. Catálogo de 26 frases verificado. Chromium con cuentas ficticias a 320, 390 y 1440 px, audiencia separada en Turno y Resumen, Ayuda compartida y baja de categoría verificadas. Origen y credencial verificados en HTTPS. No se enviaron push reales a la familia. Despliegue manual sin commit.
+- [ ] Confirmar recepción push real al activar categorías en los dispositivos.
