@@ -83,7 +83,9 @@
             border-radius: 50%; background: #0050d0; border: clamp(3px, .9vmin, 6px) solid #fff; color: #fff;
             padding: 2.6vmin; z-index: 10; pointer-events: none; box-shadow: 0 0 0 2px rgba(0,0,0,.35); }
   #sonido svg { display: block; width: 100%; height: 100%; }
-  .emoji { font-family: 'Noto Color Emoji', 'Apple Color Emoji', 'Segoe UI Emoji', sans-serif; line-height: 1; }
+  .figura svg { display: block; width: 1em; height: 1em; }
+  .pictograma { color: #fff; }
+  .pictograma.sombra { filter: drop-shadow(0 1px 1px #0008); }
   .inicial { font-weight: 800; line-height: 1; display: flex; align-items: center; justify-content: center;
              width: 1.5em; aspect-ratio: 1; border-radius: 50%; border: .09em solid currentColor; }
 
@@ -95,7 +97,7 @@
   #cuadricula .celdas { flex: 1; min-height: 0; display: grid; grid-auto-rows: 1fr; gap: 2.5vmin; }
   .celda { border-radius: 4vmin; display: flex; flex-direction: column; align-items: center; justify-content: center;
            gap: 2cqmin; padding: 3cqmin; text-align: center; overflow: hidden; container-type: size; min-height: 0; }
-  .celda .emoji { font-size: 12vmin; font-size: 44cqmin; }
+  .celda .figura { font-size: 12vmin; font-size: 44cqmin; }
   .celda .inicial { font-size: 9vmin; font-size: 30cqmin; }
   .celda .inicial.dos { font-size: 7vmin; font-size: 22cqmin; }
   .celda .texto { font-size: 5vmin; font-size: 12cqmin; font-weight: 800; line-height: 1.05; }
@@ -113,7 +115,7 @@
   .fila { flex: 1; min-height: 0; max-height: 24vmin; display: flex; align-items: center; gap: 3.5vmin; border-radius: 3vmin;
           padding: 0 4vmin; transition: opacity .2s, transform .2s; }
   .fila .n { font-size: clamp(1.6rem, 10vmin, 4rem); font-weight: 800; min-width: 1.1em; }
-  .fila .emoji { font-size: clamp(1.6rem, 9vmin, 4rem); }
+  .fila .figura { font-size: clamp(1.6rem, 9vmin, 4rem); }
   .fila .inicial { font-size: clamp(.9rem, 4.5vmin, 2rem); }
   .fila .texto { font-size: clamp(1.1rem, 6.5vmin, 2.8rem); font-weight: 800; line-height: 1.05; }
   .fila.apagada { opacity: .3; }
@@ -122,12 +124,12 @@
   @media (orientation: landscape) {
     .con-instalacion .celda { flex-direction: row; padding: 1vmin; gap: 2vmin; }
     .con-instalacion .celda .texto { font-size: min(4.5vmin, 35cqh); }
-    .con-instalacion .celda .emoji { font-size: min(7vmin, 65cqh); }
+    .con-instalacion .celda .figura { font-size: min(7vmin, 65cqh); }
     #pulsos .cabeza { min-height: 12vmin; }
     #pulsos .cuenta { font-size: 12vmin; }
     #pulsos .filas { gap: 1vmin; }
     .fila { container-type: size; }
-    .fila .n, .fila .emoji { font-size: min(9vmin, 78cqh); }
+    .fila .n, .fila .figura { font-size: min(9vmin, 78cqh); }
     .fila .texto { font-size: min(6.5vmin, 72cqh); }
   }
 </style>
@@ -153,19 +155,30 @@
 <script defer src="voice-sync.js"></script>
 <script>
 /* ===================== CONFIGURACIÓN ===================== */
-/* Íconos: Tabler Icons (MIT, https://tabler.io/icons), copiados aquí para que funcionen sin internet.
+/* Además de los dibujos propios, usamos Tabler Icons (MIT, https://tabler.io/icons), copiados aquí para que funcionen sin internet.
    Para agregar uno: buscarlo en tabler.io/icons (estilo outline), copiar lo que está dentro de <svg> y
    ponerlo aquí con su nombre. Luego usar ese nombre en 'icono'. */
 const ICONOS = {
+  // Pictogramas propios de Mi Voz.
+  'thanks': '<path fill="currentColor" stroke="none" d="M13 11 8.6 6.7C5.5 3.4 10 .1 13 3.2c3-3.1 7.5.2 4.4 3.5Z"/><path stroke-width="2" d="M2 12h4v8H2zM6 13h6a2 2 0 0 1 0 4H9.5M14 16l5-2.7c2.3-1.2 4 1.6 2 3L14 21H10l-4-2"/>',
+  'meal': '<g stroke-width="1.8"><circle cx="12" cy="12" r="4.3"/><path d="M1.1 4v5a2 2 0 0 0 4 0V4M3.1 4v6" stroke-width="1.25"/><path d="M3.1 11v9M22 20V4q-3 3-3 9h3"/></g>',
+  'raised-hand': '<path d="M7 12V6a1.5 1.5 0 0 1 3 0v5M10 10V4.5a1.5 1.5 0 0 1 3 0V10M13 10V6a1.5 1.5 0 0 1 3 0v5M16 10.5V8a1.5 1.5 0 0 1 3 0v7a7 7 0 0 1 -7 7h-1a6 6 0 0 1 -5 -3L3 14a1.5 1.5 0 0 1 2.5 -1.6L8 15"/>',
+  'pointing': '<g stroke-width="2"><path d="M6 9l3.6-4a2 2 0 0 1 3.2 2.3L11.6 9H20a1.9 1.9 0 0 1 0 3.8h-5.5a1.9 1.9 0 0 1 .5 3.5 1.9 1.9 0 0 1-1.2 3.2H10c-2 0-3-1-4-2H2V9h4Z"/><path d="M6 9v8.5M15 16.3h-2"/></g>',
+  'toilet': '<g stroke-width="2.1"><path d="M2 3h7M3 3v9h5V3M3 12h18a8 8 0 0 1-7.5 6.5L15 21H5l1.4-4A6 6 0 0 1 3 12Z"/><path d="M11.5 8.5H20"/></g>',
+  'cramp': '<path fill="currentColor" stroke-width="1.4" d="M14 2 6.5 13H11L10 22 17.5 11H13Z"/><path stroke-width="2" d="M3 6l2 1.5M2 11h1.5M19 16.5l2 1.5M20.5 13H22"/>',
+  'legs-up': '<circle cx="4" cy="14" r="2.5" stroke="none" fill="currentColor"/><path stroke-width="3" d="M8.5 15H13L18 10H22"/><path d="M2 20H22M11 10V2.5M7.5 6 11 2.5 14.5 6"/>',
+  'neutral': '<circle cx="12" cy="12" r="9.5"/><path d="M8.5 10v.2M15.5 10v.2M9 15h6"/>',
+  'smile': '<circle cx="12" cy="12" r="9.5"/><path d="M8.5 10v.2M15.5 10v.2M8.5 14q3.5 4.5 7 0"/>',
+  'grimace': '<circle cx="12" cy="12" r="9.5"/><path stroke-width="1.9" d="M7 8l3 2-3 1m10-3-3 2 3 1M8 16l2.5-1.5 3 2L16 15"/>',
+  'undo': '<path d="M8 4l-6 6 6 6M3 10h11a7 7 0 0 1 7 7v2" stroke-width="3"/>',
+  'company': '<g fill="currentColor" stroke="none"><circle cx="5" cy="11" r="3.2"/><circle cx="19" cy="11" r="3.2"/><path d="M12 10 7.9 6A2.8 2.8 0 0 1 12 2.2 2.8 2.8 0 0 1 16.1 6Z"/></g><path d="M1.8 21v-1a4 4 0 0 1 4-4H7l5 4 5-4h1.2a4 4 0 0 1 4 4v1"/>',
   // Dibujo local para la conversación, disponible también sin conexión.
   'message-circle': '<path d="M3 12a9 9 0 1 1 4 7.5L3 21l1.5 -4A9 9 0 0 1 3 12z"/> <path d="M8 10h8M8 14h5"/>',
   'armchair': '<path d="M5 11a2 2 0 0 1 2 2v2h10v-2a2 2 0 1 1 4 0v4a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-4a2 2 0 0 1 2 -2"/> <path d="M5 11v-5a3 3 0 0 1 3 -3h8a3 3 0 0 1 3 3v5"/> <path d="M6 19v2"/> <path d="M18 19v2"/>',
   'arrow-big-left': '<path d="M20 15h-8v3.586a1 1 0 0 1 -1.707 .707l-6.586 -6.586a1 1 0 0 1 0 -1.414l6.586 -6.586a1 1 0 0 1 1.707 .707v3.586h8a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1"/>',
-  'arrow-big-up': '<path d="M9 20v-8h-3.586a1 1 0 0 1 -.707 -1.707l6.586 -6.586a1 1 0 0 1 1.414 0l6.586 6.586a1 1 0 0 1 -.707 1.707h-3.586v8a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1"/>',
   'bandage': '<path d="M14 12l0 .01"/> <path d="M10 12l0 .01"/> <path d="M12 10l0 .01"/> <path d="M12 14l0 .01"/> <path d="M4.5 12.5l8 -8a4.94 4.94 0 0 1 7 7l-8 8a4.94 4.94 0 0 1 -7 -7"/>',
   'bed': '<path d="M5 9a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/> <path d="M22 17v-3h-20"/> <path d="M2 8v9"/> <path d="M12 14h10v-2a3 3 0 0 0 -3 -3h-7v5"/>',
   'bell-ringing': '<path d="M10 5a2 2 0 0 1 4 0a7 7 0 0 1 4 6v3a4 4 0 0 0 2 3h-16a4 4 0 0 0 2 -3v-3a7 7 0 0 1 4 -6"/> <path d="M9 17v1a3 3 0 0 0 6 0v-1"/> <path d="M21 6.727a11.05 11.05 0 0 0 -2.794 -3.727"/> <path d="M3 6.727a11.05 11.05 0 0 1 2.792 -3.727"/>',
-  'bolt': '<path d="M13 3v7h6l-8 11v-7H5z"/>',
   'volume-3': '<path d="M6 15H3V9h3l5 -4v14zM16 10l5 5m0 -5l-5 5"/>',
   'device-tv': '<path d="M3 9a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v9a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2l0 -9"/> <path d="M16 3l-4 4l-4 -4"/>',
   'door-exit': '<path d="M13 12v.01"/> <path d="M3 21h18"/> <path d="M5 21v-16a2 2 0 0 1 2 -2h7.5m2.5 10.5v7.5"/> <path d="M14 7h7m-3 -3l3 3l-3 3"/>',
@@ -175,13 +188,9 @@ const ICONOS = {
   'mood-sad': '<path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0"/> <path d="M9 10l.01 0"/> <path d="M15 10l.01 0"/> <path d="M9.5 15.25a3.5 3.5 0 0 1 5 0"/>',
   'music': '<path d="M3 17a3 3 0 1 0 6 0a3 3 0 0 0 -6 0"/> <path d="M13 17a3 3 0 1 0 6 0a3 3 0 0 0 -6 0"/> <path d="M9 17v-13h10v13"/> <path d="M9 8h10"/>',
   'nurse': '<path d="M12 5c2.941 0 6.685 1.537 9 3l-2 11h-14l-2 -11c2.394 -1.513 6.168 -3.005 9 -3"/> <path d="M10 12h4"/> <path d="M12 10v4"/>',
-  'pray': '<path d="M10 6a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/> <path d="M7 20h8l-4 -4v-7l4 3l2 -2"/>',
   'question-mark': '<path d="M8 8a3.5 3 0 0 1 3.5 -3h1a3.5 3 0 0 1 3.5 3a3 3 0 0 1 -2 3a3 4 0 0 0 -2 4"/> <path d="M12 19l0 .01"/>',
   'snowflake': '<path d="M10 4l2 1l2 -1"/> <path d="M12 2v6.5l3 1.72"/> <path d="M17.928 6.268l.134 2.232l1.866 1.232"/> <path d="M20.66 7l-5.629 3.25l.01 3.458"/> <path d="M19.928 14.268l-1.866 1.232l-.134 2.232"/> <path d="M20.66 17l-5.629 -3.25l-2.99 1.738"/> <path d="M14 20l-2 -1l-2 1"/> <path d="M12 22v-6.5l-3 -1.72"/> <path d="M6.072 17.732l-.134 -2.232l-1.866 -1.232"/> <path d="M3.34 17l5.629 -3.25l-.01 -3.458"/> <path d="M4.072 9.732l1.866 -1.232l.134 -2.232"/> <path d="M3.34 7l5.629 3.25l2.99 -1.738"/>',
-  'star': '<path d="M12 17.75l-6.172 3.245l1.179 -6.873l-5 -4.867l6.9 -1l3.086 -6.253l3.086 6.253l6.9 1l-5 4.867l1.179 6.873l-6.158 -3.245"/>',
   'sun': '<path d="M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"/> <path d="M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7"/>',
-  'toilet-paper': '<path d="M3 10a3 7 0 1 0 6 0a3 7 0 1 0 -6 0"/> <path d="M21 10c0 -3.866 -1.343 -7 -3 -7"/> <path d="M6 3h12"/> <path d="M21 10v10l-3 -1l-3 2l-3 -3l-3 2v-10"/> <path d="M6 10h.01"/>',
-  'tools-kitchen-2': '<path d="M19 3v12h-5c-.023 -3.681 .184 -7.406 5 -12m0 12v6h-1v-3m-10 -14v17m-3 -17v3a3 3 0 1 0 6 0v-3"/>',
   'users': '<path d="M5 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"/> <path d="M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2"/> <path d="M16 3.13a4 4 0 0 1 0 7.75"/> <path d="M21 21v-2a4 4 0 0 0 -3 -3.85"/>',
   'zzz': '<path d="M4 12h6l-6 8h6"/> <path d="M14 4h6l-6 8h6"/>',
 };
@@ -213,18 +222,18 @@ const ATAJOS = [];
 
 /* Categorías: cada una con su color y su tono, para reconocerlas sin escuchar todo */
 const CATEGORIAS = [
-  { palabra: 'Necesito', icono: 'pray', emoji: '🙏', color: '#086e7c', tono: 520, opciones: [
+  { palabra: 'Necesito', icono: 'raised-hand', emoji: '🙏', color: '#086e7c', tono: 520, opciones: [
     { palabra: 'Agua',                  icono: 'droplet', emoji: '💧', color: '#0050ff', kind: 'need.water', frase: 'Quiero agua' },
-    { palabra: 'Comida',                icono: 'tools-kitchen-2', emoji: '🍽️', color: '#ff8c00', kind: 'need.food', frase: 'Tengo hambre' },
-    { palabra: 'Baño',                  icono: 'toilet-paper', emoji: '🚽', color: '#00a000', kind: 'need.bathroom', frase: 'Necesito ir al baño' },
+    { palabra: 'Comida',                icono: 'meal', emoji: '🍽️', color: '#ff8c00', kind: 'need.food', frase: 'Tengo hambre' },
+    { palabra: 'Baño',                  icono: 'toilet', emoji: '🚽', color: '#00a000', kind: 'need.bathroom', frase: 'Necesito ir al baño' },
     { palabra: 'Silencio',              icono: 'volume-3', emoji: '🔇', color: '#c8006c', kind: 'need.silence', frase: 'Necesito silencio' },
   ]},
-  { palabra: 'Me siento', icono: 'heart', emoji: '❤️', color: '#b00020', tono: 660, opciones: [
-    { palabra: 'Calambres', icono: 'bolt', emoji: '⚡', color: '#e08400', kind: 'feel.cramps', frase: 'Tengo calambres' },
+  { palabra: 'Me siento', icono: 'neutral', emoji: '❤️', color: '#b00020', tono: 660, opciones: [
+    { palabra: 'Calambres', icono: 'cramp', emoji: '⚡', color: '#e08400', kind: 'feel.cramps', frase: 'Tengo calambres' },
     { palabra: 'Dolor',    icono: 'bandage', emoji: '🤕', color: '#d00000', kind: 'feel.pain', frase: 'Me duele algo' },
     { palabra: 'Frío',     icono: 'snowflake', emoji: '🥶', color: '#0090ff', kind: 'feel.cold', frase: 'Tengo frío' },
     { palabra: 'Calor',    icono: 'sun', emoji: '🥵', color: '#ff5a00', kind: 'feel.hot', frase: 'Tengo calor' },
-    { palabra: 'Incómodo', icono: 'mood-sad', emoji: '😣', color: '#8a5a00', kind: 'feel.uncomfortable', frase: 'Estoy incómodo' },
+    { palabra: 'Incómodo', icono: 'grimace', emoji: '😣', color: '#8a5a00', kind: 'feel.uncomfortable', frase: 'Estoy incómodo' },
     { palabra: 'Cansado',  icono: 'zzz', emoji: '😴', color: '#5a3cc8', kind: 'feel.tired', frase: 'Estoy cansado' },
   ]},
   { palabra: 'Personas', icono: 'users', emoji: '👥', color: '#7a00b0', tono: 800, opciones: [
@@ -233,10 +242,10 @@ const CATEGORIAS = [
     { palabra: 'María',     inicial: 'MT',  color: '#0060d0', kind: 'people.p2', frase: 'Llamen a María' },
     { palabra: 'Maritza',   inicial: 'M',   color: '#b84400', kind: 'people.p3', frase: 'Llamen a Maritza' },
   ]},
-  { palabra: 'Quiero', icono: 'star', emoji: '⭐', color: '#e08400', tono: 960, opciones: [
+  { palabra: 'Quiero', icono: 'pointing', emoji: '⭐', color: '#e08400', tono: 960, opciones: [
     { palabra: 'Acostarme',  icono: 'bed', emoji: '🛏️', color: '#3050c0', kind: 'want.lie', frase: 'Quiero acostarme' },
     { palabra: 'Sentarme',   icono: 'armchair', emoji: '🪑', color: '#8a5a00', kind: 'want.sit', frase: 'Quiero sentarme' },
-    { palabra: 'Subir las piernas', icono: 'arrow-big-up', emoji: '🦵', color: '#006a78', kind: 'want.legs', frase: 'Quiero subir las piernas' },
+    { palabra: 'Subir las piernas', icono: 'legs-up', emoji: '🦵', color: '#006a78', kind: 'want.legs', frase: 'Quiero subir las piernas' },
     { palabra: 'Televisión', icono: 'device-tv', emoji: '📺', color: '#202020', kind: 'want.tv', frase: 'Quiero ver televisión' },
     { palabra: 'Música',     icono: 'music', emoji: '🎵', color: '#c00070', kind: 'want.music', frase: 'Quiero escuchar música' },
     { palabra: 'Salir',      icono: 'door-exit', emoji: '🚪', color: '#007000', kind: 'want.out', frase: 'Quiero salir' },
@@ -249,10 +258,10 @@ const OTRA_COSA = { palabra: 'Otra cosa', icono: 'question-mark', emoji: '❓', 
 /* Se agrega al final para conservar las posiciones que ya aprendió. */
 const QUIERO_DECIR = { palabra: 'Quiero decir', icono: 'message-circle', emoji: '💬', color: '#005c99', tono: 1120, opciones: [
   { palabra: 'Te quiero',       icono: 'heart', emoji: '❤️', color: '#b00048', kind: 'say.love', frase: 'Te quiero' },
-  { palabra: 'Gracias',         icono: 'pray', emoji: '🙏', color: '#8a5a00', kind: 'say.thanks', frase: 'Gracias' },
-  { palabra: 'Estoy bien',      icono: 'sun', emoji: '😊', color: '#007000', kind: 'say.well', frase: 'Estoy bien' },
+  { palabra: 'Gracias',         icono: 'thanks', emoji: '🙏', color: '#8a5a00', kind: 'say.thanks', frase: 'Gracias' },
+  { palabra: 'Estoy bien',      icono: 'smile', emoji: '😊', color: '#007000', kind: 'say.well', frase: 'Estoy bien' },
   { palabra: 'Estoy triste',    icono: 'mood-sad', emoji: '😢', color: '#3050c0', kind: 'say.sad', frase: 'Estoy triste' },
-  { palabra: 'Quiero compañía', icono: 'users', emoji: '🤗', color: '#7a00b0', kind: 'say.company', frase: 'Quiero compañía' },
+  { palabra: 'Quiero compañía', icono: 'company', emoji: '🤗', color: '#7a00b0', kind: 'say.company', frase: 'Quiero compañía' },
 ] };
 
 /* Último paso dentro de cada categoría: vuelve a las categorías sin decir nada */
@@ -263,7 +272,7 @@ const REPOSO = { palabra: 'Toca', icono: 'hand-finger', emoji: '👆', color: '#
 const AYUDA = { palabra: 'Ayuda', icono: 'bell-ringing', emoji: '🔔', color: '#ffd000', frase: '¡Vengan, por favor!', alarma: true };
 /* ========================================================= */
 
-const CORREGIR = { palabra: 'Me equivoqué', icono: 'arrow-big-left', emoji: '↩️', color: '#46505a', frase: 'Me equivoqué' };
+const CORREGIR = { palabra: 'Me equivoqué', icono: 'undo', emoji: '↩️', color: '#46505a', frase: 'Me equivoqué' };
 let NIVEL_RAIZ = [...ATAJOS, ...CATEGORIAS, OTRA_COSA, QUIERO_DECIR, CORREGIR];
 
 const $p = document.getElementById('pantalla');
@@ -361,7 +370,8 @@ function dibujarIcono(op) {
     return `<svg viewBox="0 0 24 24" aria-hidden="true" style="overflow:visible"><text x="0" y="12" dominant-baseline="central"
       font-family="Atkinson, system-ui, sans-serif" font-weight="800" font-size="${tam}" fill="currentColor">${escapeText(op.inicial)}</text></svg>`;
   }
-  return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONOS[op.icono] || ''}</svg>`;
+  const sombra = fondo(op.color).texto === '#000' ? ' sombra' : '';
+  return `<svg class="pictograma${sombra}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONOS[op.icono] || ''}</svg>`;
 }
 
 /* Ícono y palabra empiezan grandes. Si no cabe todo: primero se achica la palabra (hasta un
@@ -396,7 +406,7 @@ if (document.fonts) document.fonts.ready.then(ajustarPalabra);
 /* ================== MODOS ==================
    barrido:     toda la pantalla es un botón; la app recorre las opciones (para el abuelo).
    pulsaciones: N toques seguidos = opción N, y un toque más para confirmar.
-   cuadricula:  cuadros con emoji; se toca directo la opción.
+   cuadricula:  cuadros con pictogramas; se toca directo la opción.
    El modo sale de ?modo= en la dirección (accesos directos del ícono y enlaces /pulsaciones/,
    /cuadricula/). Sin ?modo= abre SIEMPRE en CONFIG.modoPorDefecto: no se guarda nada en el
    teléfono, así el ícono normal nunca queda en un modo de prueba. */
@@ -423,7 +433,7 @@ function vista(cual) {
 const escapeText = text => String(text).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function figura(op) {
   if (op.inicial) return `<span class="inicial${op.inicial.length > 1 ? ' dos' : ''}">${escapeText(op.inicial)}</span>`;
-  return `<span class="emoji">${op.emoji || ''}</span>`;
+  return `<span class="figura">${dibujarIcono(op)}</span>`;
 }
 
 /* ---------- Barrido en dos niveles ---------- */

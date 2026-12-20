@@ -107,3 +107,25 @@ Publicado en tatacare.app y voz.tatacare.app. Esquema verificado en desarrollo y
 ## Referencias tras el cambio de nombre del repositorio
 - [x] Actualizar el enlace de GitHub Pages y el ejemplo de Telegram sin mover la carpeta local.
 - [x] Verificar ambas URL (HTTP 200), la ausencia del nombre anterior en los archivos versionados y las 17 pruebas.
+
+## Pictogramas de Mi Voz
+- [x] Compartir los dibujos entre modos y distinguir las categorías, sensaciones y acciones sin cambiar Personas, colores, configuración ni la curita.
+- [x] Revisar «Me siento» y comprobar pantallas, navegación y pruebas locales. Actualizar documentación y caché.
+
+17 pruebas correctas. Chromium local a 320 × 568, 390 × 844 y 844 × 390. Se revisaron los SVG en barrido, la entrada a Me siento en cuadrícula y la lista de pulsaciones. Se eligió la cara neutra para distinguirla de Estoy triste. Pendiente validar reconocimiento en el teléfono con el usuario.
+
+## Pictogramas blancos
+- [x] Separar el color de los dibujos del texto y redibujar Calambres, Subir las piernas y Quiero compañía.
+- [x] Verificar los tres modos, los fondos claros y las pruebas de regresión.
+
+Chromium verificó el blanco de los pictogramas en los tres modos a 320 × 568, 390 × 844 y 844 × 390. Personas y Enfermera usan sus SVG de barrido en las vistas compactas. Se conservan las iniciales. 17 pruebas correctas.
+
+## Revisión de Quiero y Baño
+- [x] Ajustar los dos SVG y revisar la colección completa en Chromium y en vistas compactas.
+
+Chromium verificó los tres modos a 320, 390 y 844 px de ancho. Lámina con 36 elementos, incluidas las iniciales y el indicador de sonido. 17 pruebas correctas.
+
+## Gracias y Comida
+- [x] Sustituir la plegaria por una mano con corazón y añadir un plato entre los cubiertos. Revisar ambos SVG en Chromium y ejecutar las pruebas.
+
+Chromium a 320, 390 y 844 px de ancho. Revisados los dibujos y el espacio entre los dientes del tenedor. 17 pruebas correctas.

@@ -82,7 +82,7 @@ los tres.
 |------|------------|---------------|
 | **Barrido** (por defecto) | Ve poco, no puede apuntar, no debe tener que contar | Toda la pantalla es un botón; la app recorre las opciones y se toca para elegir |
 | **Pulsaciones** | No puede apuntar, pero cuenta y recuerda bien | N toques seguidos = opción N; luego un toque más para confirmar |
-| **Cuadrícula** | Ve bien y puede apuntar con la mano | Cuadros con emoji; se toca directo la opción |
+| **Cuadrícula** | Ve bien y puede apuntar con la mano | Cuadros con pictogramas; se toca directo la opción |
 
 ### Cambiar de modo
 
@@ -342,8 +342,8 @@ Cada opción tiene esta forma:
 - `palabra`: lo que se ve y se dice durante el recorrido (corto). El tamaño de la letra se
   ajusta solo para que la palabra entre completa, sin cortarla.
 - `frase`: lo que dice al elegirla, 2 veces.
-- `icono`: nombre de un ícono del objeto `ICONOS` (ver abajo). Se usa en el modo barrido.
-- `emoji`: se usa en los modos cuadrícula y pulsaciones.
+- `icono`: nombre de un ícono del objeto `ICONOS` (ver abajo). Se muestra en blanco en los tres modos.
+- `emoji`: se usa en los avisos de Telegram.
 - `inicial`: en lugar de `icono`, muestra una o dos letras grandes. Se usa para las
   personas (`inicial: 'G'`), porque un mismo ícono de persona no las distingue.
 - `color`: fondo. El texto queda blanco o negro, el que contraste más (WCAG). El fondo se
@@ -353,7 +353,7 @@ Cada opción tiene esta forma:
 
 ### Agregar un ícono
 
-Los íconos son de [Tabler Icons](https://tabler.io/icons) (estilo *outline*) y están
+Los íconos combinan dibujos propios y diseños de [Tabler Icons](https://tabler.io/icons) (estilo *outline*) y están
 copiados dentro de `index.html`, en el objeto `ICONOS`, para que funcionen sin internet.
 
 1. Buscar el ícono en tabler.io/icons y copiar su SVG.
