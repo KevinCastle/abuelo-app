@@ -266,3 +266,22 @@ test('el teléfono descarta las selecciones caducadas antes de reconectar', asyn
   assert.deepEqual(f.events, []);
   assert.deepEqual(f.store().pending, []);
 });
+
+test('la frase sin conexión conserva la versión elegida aunque el tablero cambie después', async () => {
+  const { sync, context, calls, handlers } = setup();
+  await sync.pair('ABCDE12345','Voz');
+  context.window.VoiceConfig = { version: () => 7 };
+  context.navigator.onLine = false;
+  sync.phrase('need.water');
+  context.window.VoiceConfig.version = () => 8;
+  context.navigator.onLine = true;
+  context.fetch = async (url,init) => {
+    calls.push({url,init});
+    return url.endsWith('/categories') ? Response.json({categories:['need']}) : new Response(null,{status:201});
+  };
+  await handlers.online();
+  const event = JSON.parse(calls.find(c => c.url.endsWith('/events')).init.body);
+  assert.equal(event.configVersion,7);
+  assert.equal(event.kind,'need.water');
+  assert.equal(event.phrase,undefined);
+});

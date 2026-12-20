@@ -298,7 +298,31 @@ Después de abrirla **una vez con internet**, la app queda guardada en el teléf
 
 ## Cambiar opciones, frases o velocidades
 
-Todo está en [`index.html`](index.html), al inicio del `<script>`:
+En **Más → TataCare Voz → Configurar tablero**, el propietario puede cambiar el orden,
+ocultar categorías y opciones, editar etiquetas, frases y nombres, ajustar tiempos, voz
+y repetición de Ayuda, y elegir el modo inicial. La vista previa no avisa a la familia.
+Cambiar un nombre en Personas no vincula una cuenta. Para dirigir una opción en
+TataCare, el propietario elige una cuenta en Personas o una o varias en Quiero decir.
+Primero debe activar Voz y la categoría para esas cuentas. Sin selección específica,
+se mantiene el reparto por categoría. **Sin envío en TataCare** evita el aviso dentro
+de TataCare. Telegram sigue recibiendo todas las opciones y correcciones si está
+conectado. Ayuda, Volver y Me equivoqué
+siguen disponibles. Las preferencias de destinatarios se gestionan por separado.
+
+**Publicar configuración** crea una versión para todos los teléfonos vinculados a esa
+ficha. Si otra sesión se adelantó, se conserva el borrador y se pide revisar la versión
+publicada. Para deshacer, cargar una de las últimas diez versiones o el tablero de
+fábrica y publicar de nuevo. La versión aplicada y la última consulta de cada teléfono
+se muestran por separado. No indican conexión en tiempo real.
+
+Voz consulta al abrir, al volver a primer plano y mientras sigue visible. Espera a que
+el tablero esté en reposo y conserva la última versión válida del vínculo sin conexión.
+Los accesos directos conservan el modo elegido en su URL. Cada solicitud lleva la versión
+que estaba en uso, incluso si se envía después de publicar otros cambios.
+
+### Valores de fábrica
+
+Se definen en [`index.html`](index.html) y se mantienen en paridad con el catálogo de TataCare.
 
 | Objeto        | Qué contiene |
 |---------------|--------------|
@@ -416,7 +440,9 @@ No cambiarlas sin conversarlo: cada una responde a una limitación concreta.
 
 | Archivo                | Qué es |
 |------------------------|--------|
-| `index.html`           | Toda la app: HTML, CSS y JS |
+| `index.html`           | Tablero y modos de comunicación |
+| `voice-config.js`      | Validación y aplicación de configuraciones en reposo |
+| `voice-sync.js`        | Vínculo, sincronización y solicitudes pendientes |
 | `sw.js`                | Service worker (copia sin internet). Subir `VERSION` en cada publicación |
 | `manifest.webmanifest` | Instalación como app: pantalla completa, vertical, y accesos directos a cada modo |
 | `icon-*.png`           | Íconos de la app (pantalla de inicio) |
@@ -441,7 +467,6 @@ No cambiarlas sin conversarlo: cada una responde a una limitación concreta.
 ## Pendiente
 
 - Prueba real y ajustes según lo observado: orden, velocidades, frases y tiempo de Ayuda.
-- Ideas sin decidir: que la familia edite las opciones sin tocar código.
 
 ### Pruebas móviles de desarrollo
 

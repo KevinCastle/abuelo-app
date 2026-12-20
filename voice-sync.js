@@ -42,7 +42,7 @@
     const data = await response.json();
     if (!data.token || read()) throw new Error('No se pudo guardar este vínculo. Revisa los dispositivos en TataCare.');
     try {
-      localStorage.setItem(key, JSON.stringify({ token: data.token, alias: data.alias, pairedAt: data.pairedAt, pending: [] }));
+      localStorage.setItem(key, JSON.stringify({ token: data.token, alias: data.alias, pairedAt: data.pairedAt, pending: [], configIdentity: crypto.randomUUID() }));
     } catch {
       await post('disconnect', {}, data.token).catch(() => {});
       throw new Error('No se pudo guardar la conexión. Comprueba el almacenamiento del navegador.');
@@ -76,7 +76,8 @@
   function enqueue(kind, target) {
     try {
       const link = read();
-      if (!link || (target && target.token !== link.token)) return;
+      if (!link || (target && target.token !== link.token) ||
+          (kind !== 'help' && window.VoiceConfig?.canSend && !window.VoiceConfig.canSend())) return;
       prune(link);
       const event = { kind, eventId: crypto.randomUUID(), occurredAt: new Date().toISOString() };
       if (target) {
@@ -89,6 +90,8 @@
         link.pending.unshift(event);
       } else {
         event.catalogVersion = 1;
+        const version = window.VoiceConfig?.version?.() || 0;
+        if (version > 0) event.configVersion = version;
         const ref = { token: link.token, eventId: event.eventId, occurredAt: event.occurredAt };
         if (kind === 'help') { lastHelp = ref; previous = null; }
         else previous = ref;
@@ -212,6 +215,27 @@
       if (target) return enqueue('local_ack', target);
     },
   };
+  window.VoiceConfig?.connect({
+    read() {
+      const link = read();
+      return link ? { identity: link.configIdentity || link.pairedAt, saved: link.configuration } : null;
+    },
+    async fetch(appliedVersion) {
+      const link = read();
+      if (!link) return null;
+      const response = await post('config', { catalogVersion: 1, appliedVersion }, link.token);
+      if (!currentLink(link.token, response) || !response.ok) return null;
+      const body = await response.json();
+      return read()?.token === link.token ? body : null;
+    },
+    save(snapshot, identity) {
+      const link = read();
+      if (link && (link.configIdentity || link.pairedAt) === identity) {
+        link.configuration = snapshot;
+        try { save(link); } catch { /* Conservar la copia actual en memoria. */ }
+      }
+    },
+  });
   addEventListener('online', () => resume(true));
   addEventListener('pageshow', () => resume(true));
   addEventListener('visibilitychange', () => { if (!document.hidden) void resume(); });

@@ -147,6 +147,7 @@
 </aside>
 <div id="sonido" hidden aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 8a5 5 0 0 1 0 8"/> <path d="M17.7 5a9 9 0 0 1 0 14"/> <path d="M6 15h-2a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 1 -1h2l3.5 -4.5a.8 .8 0 0 1 1.5 .5v14a.8 .8 0 0 1 -1.5 .5l-3.5 -4.5"/></svg></div>
 
+<script src="voice-config.js"></script>
 <script defer src="voice-sync.js"></script>
 <script>
 /* ===================== CONFIGURACIÓN ===================== */
@@ -192,6 +193,7 @@ const CONFIG = {
   msMantenerAyuda: 3000,    // mantener presionado = ayuda (en cualquier nivel)
   repetirAyuda: false,      // repetir cada 15 s hasta confirmar en el teléfono
   velocidadVoz: 0.85,
+  voiceLanguage: 'auto',
   repeticionesAlElegir: 2,
   // Pulsaciones
   msEsperaPulsos: 1500,       // pausa sin tocar que cierra la cuenta de toques
@@ -260,7 +262,7 @@ const AYUDA = { palabra: 'Ayuda', icono: 'bell-ringing', emoji: '🔔', color: '
 /* ========================================================= */
 
 const CORREGIR = { palabra: 'Me equivoqué', icono: 'arrow-big-left', emoji: '↩️', color: '#46505a', frase: 'Me equivoqué' };
-const NIVEL_RAIZ = [...ATAJOS, ...CATEGORIAS, OTRA_COSA, QUIERO_DECIR, CORREGIR];
+let NIVEL_RAIZ = [...ATAJOS, ...CATEGORIAS, OTRA_COSA, QUIERO_DECIR, CORREGIR];
 
 const $p = document.getElementById('pantalla');
 const $r = document.getElementById('ruta');
@@ -275,7 +277,7 @@ function cargarVoz() {
   const norm = l => l.replace('_', '-').toLowerCase();
   // Primero voces instaladas en el teléfono (funcionan sin internet), luego las de red
   for (const local of [true, false]) {
-    for (const p of PREFERENCIA_VOZ) {
+    for (const p of CONFIG.voiceLanguage === 'auto' ? PREFERENCIA_VOZ : [CONFIG.voiceLanguage, ...PREFERENCIA_VOZ]) {
       const v = vs.find(v => v.localService === local && norm(v.lang) === p.toLowerCase());
       if (v) { voz = v; return; }
     }
@@ -355,7 +357,7 @@ function dibujarIcono(op) {
   if (op.inicial) {
     const tam = op.inicial.length > 1 ? 15 : 26;
     return `<svg viewBox="0 0 24 24" aria-hidden="true" style="overflow:visible"><text x="0" y="12" dominant-baseline="central"
-      font-family="Atkinson, system-ui, sans-serif" font-weight="800" font-size="${tam}" fill="currentColor">${op.inicial}</text></svg>`;
+      font-family="Atkinson, system-ui, sans-serif" font-weight="800" font-size="${tam}" fill="currentColor">${escapeText(op.inicial)}</text></svg>`;
   }
   return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONOS[op.icono] || ''}</svg>`;
 }
@@ -416,8 +418,9 @@ function vista(cual) {
 }
 
 /* Emoji o inicial, para cuadrícula y pulsaciones */
+const escapeText = text => String(text).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function figura(op) {
-  if (op.inicial) return `<span class="inicial${op.inicial.length > 1 ? ' dos' : ''}">${op.inicial}</span>`;
+  if (op.inicial) return `<span class="inicial${op.inicial.length > 1 ? ' dos' : ''}">${escapeText(op.inicial)}</span>`;
   return `<span class="emoji">${op.emoji || ''}</span>`;
 }
 
@@ -470,7 +473,7 @@ function dibujarCuadricula() {
       const f = fondo(op.color);
       const ancho = resto && k === items.length - 1 ? ` style="grid-column:span ${cols - resto + 1};` : ' style="';
       return `<div class="celda" data-i="${k}"${ancho}background-color:${op.color};background-image:${f.imagen};color:${f.texto}">
-        ${figura(op)}<span class="texto">${op.palabra}</span></div>`;
+        ${figura(op)}<span class="texto">${escapeText(op.palabra)}</span></div>`;
     }).join('')}</div>`;
   $cuad._items = items;
 }
@@ -515,9 +518,9 @@ function dibujarPulsos(estado = '') {
       const f = fondo(op.color);
       const clase = marcada < 0 ? '' : (k === marcada ? ' marcada' : ' apagada');
       return `<div class="fila${clase}" style="background-color:${op.color};background-image:${f.imagen};color:${f.texto}">
-        <span class="n">${k + 1}</span>${figura(op)}<span class="texto">${op.palabra}</span></div>`;
+        <span class="n">${k + 1}</span>${figura(op)}<span class="texto">${escapeText(op.palabra)}</span></div>`;
     }).join('')}</div>
-    <div class="pie">Mantén presionado 3 segundos para pedir ayuda</div>`;
+    <div class="pie">Mantén presionado ${CONFIG.msMantenerAyuda / 1000} segundos para pedir ayuda</div>`;
 }
 function pulInactividad() {
   clearTimeout(pul.tInactivo);
@@ -567,8 +570,8 @@ const pulsaciones = {
   },
 };
 
-const MODO = elegirModo();
-const modo = { barrido, pulsaciones, cuadricula }[MODO];
+let MODO = elegirModo();
+let modo = { barrido, pulsaciones, cuadricula }[MODO];
 
 /* ---------- Elegir: mensaje grande a pantalla completa, en todos los modos ---------- */
 let bloqueadoHasta = 0, mensaje = false;
@@ -894,9 +897,42 @@ if ('serviceWorker' in navigator) {
 }
 
 /* Ajustes rápidos por URL para probar: ?cat=2000&op=4000 */
-if (q.get('cat')) CONFIG.msPorCategoria = +q.get('cat');
-if (q.get('op'))  CONFIG.msPorOpcion   = +q.get('op');
+if (Number(q.get('cat')) >= 1000 && Number(q.get('cat')) <= 5000) CONFIG.msPorCategoria = Number(q.get('cat'));
+if (Number(q.get('op')) >= 1000 && Number(q.get('op')) <= 5000) CONFIG.msPorOpcion = Number(q.get('op'));
 
+// Se conserva una copia de fábrica que nunca se modifica al descargar una versión.
+const factorySettings = { ...CONFIG };
+const factoryGroups = new Map([
+  ...CATEGORIAS.map(c => [c.opciones[0].kind.split('.')[0], structuredClone(c)]),
+  ['other', { ...structuredClone(OTRA_COSA), opciones: [structuredClone(OTRA_COSA)] }],
+  ['say', structuredClone(QUIERO_DECIR)],
+]);
+window.VoiceConfig?.attach({
+  isIdle: () => !document.hidden && !mensaje && atendida.hidden && !presionando &&
+    Date.now() - ultimoToque > 1500 && Date.now() >= finPitidos &&
+    !speechSynthesis.speaking && !speechSynthesis.pending && timer === null &&
+    !pul.cuenta && !pul.pendiente && !pul.categoria && !cuadCategoria,
+  apply(config) {
+    Object.assign(CONFIG, factorySettings, config?.settings || {});
+    // Los parámetros explícitos de los accesos directos de prueba tienen prioridad.
+    for (const [param,key] of [['cat','msPorCategoria'],['op','msPorOpcion']]) {
+      const value = Number(q.get(param));
+      if (q.has(param) && Number.isFinite(value) && value >= 1000 && value <= 5000) CONFIG[key] = value;
+    }
+    NIVEL_RAIZ = config ? config.categories.map(c => {
+      const source = factoryGroups.get(c.id);
+      const options = c.options.map(o => {
+        const original = source.opciones.find(item => item.kind === o.kind);
+        return { ...original, palabra: o.label, frase: o.phrase,
+          ...(original.inicial && o.label !== original.palabra ? { inicial: Array.from(o.label)[0].toUpperCase() } : {}) };
+      });
+      return c.id === 'other' ? options[0] : { ...source, opciones: options };
+    }).concat(CORREGIR) : [...ATAJOS, ...CATEGORIAS, OTRA_COSA, QUIERO_DECIR, CORREGIR];
+    modo.detener();
+    MODO = elegirModo(); modo = { barrido, pulsaciones, cuadricula }[MODO];
+    cargarVoz(); modo.inicio();
+  },
+});
 modo.inicio();   // pantalla inicial del modo elegido
 </script>
 </body>

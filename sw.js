@@ -1,8 +1,8 @@
 // Cambia VERSION cada vez que publiques cambios para que el teléfono los descargue
-const VERSION = 'mivoz-v19';
+const VERSION = 'mivoz-v20';
 const ARCHIVOS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png',
   './barrido/', './pulsaciones/', './cuadricula/', './conectar/',
-  './voice-sync.js', './vincular/', './vincular/pair.js',
+  './voice-sync.js', './voice-config.js', './vincular/', './vincular/pair.js',
   './fonts/atkinson-700.woff2', './fonts/atkinson-800.woff2'];
 const recursos = new Set(ARCHIVOS.map(path => new URL(path, self.registration.scope).href));
 

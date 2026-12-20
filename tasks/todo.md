@@ -77,3 +77,16 @@ Publicado en tatacare.app y voz.tatacare.app. Esquema verificado en desarrollo y
 
 10 pruebas de Voz. Verificados los tres modos, la rotación y el anuncio simulado en Chromium. En producción se compararon tablero, vinculación, sincronización y worker con la versión local. En desarrollo, con cuentas ficticias, Agua sin red llegó una vez tras dos reconexiones. Turno y Resumen vieron al mismo ganador de «Voy yo». Se verificaron la atención, la corrección, el silencio por dispositivo y la exclusión de una cuenta sin destinatario. Publicado para la ficha piloto.
 - [ ] Confirmar audio y entrega de push en teléfonos físicos.
+
+## Fase 4 · Configuración del tablero
+- [x] Validar el tablero por vínculo y versión. Conservar la última configuración válida sin red y proteger los accesos por modo.
+- [x] Diferir la aplicación durante un gesto, barrido, mensaje o alarma. Confirmar la versión aplicada y enviar la versión de cada selección.
+- [x] Probar reconexión, JSON inválido, restauración, tres modos y despliegue.
+
+17 pruebas de Voz correctas. Chromium verificó reposo, barrido, alarma, reinicio sin red y modo explícito. Verificados por HTTPS tablero, scripts, worker y accesos directos. Una frase encolada en la versión 1 llegó con su texto original tras restaurar la versión 2. Publicado en ambos dominios sin editar tableros reales.
+- [ ] Comprobar audio y recepción push en dispositivos físicos.
+
+## Fase 5A · Destinatarios en TataCare
+- [x] Verificar que la PWA siga enviando todas las opciones y correcciones a Telegram cuando está configurado. La selección de destinatarios solo se aplica en TataCare.
+
+17 pruebas correctas. Chromium sin conexión encoló cinco frases, cinco correcciones y Ayuda en Telegram. Los recursos de Voz siguen idénticos a la fase 4 publicada. No se enviaron mensajes reales.
