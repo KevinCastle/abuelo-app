@@ -1,4 +1,4 @@
-# TataCare Voz
+# Mi Voz - TataCare
 
 App web (PWA) de comunicación aumentativa con **un solo botón**: toda la pantalla.
 Está hecha para una persona que tuvo un ACV, que entiende todo pero no puede hablar,
@@ -89,7 +89,7 @@ los tres.
 Sin indicar modo, la app abre **siempre** en `modoPorDefecto` (barrido). No guarda en el
 teléfono el último modo usado, así el ícono normal nunca queda en un modo de prueba.
 
-- **En el teléfono:** mantener presionado el ícono de *TataCare Voz* en la pantalla de inicio y
+- **En el teléfono:** mantener presionado el ícono de *Mi Voz* en la pantalla de inicio y
   elegir *Barrido*, *Pulsaciones* o *Cuadrícula*. Vale solo para esa vez.
 - **A distancia:** cambiar `modoPorDefecto` en `CONFIG` (en `index.html`), subir `VERSION`
   en `sw.js` y publicar. Cuando el teléfono abra la app con internet, abre en el modo nuevo.
@@ -97,16 +97,16 @@ teléfono el último modo usado, así el ícono normal nunca queda en un modo de
 
 ### Enlaces para compartir
 
-Cada enlace muestra en WhatsApp su propio título (*"TataCare Voz · Modo pulsaciones"*, etc.).
+Cada enlace muestra en WhatsApp su propio título (*"Mi Voz - TataCare · Modo pulsaciones"*, etc.).
 WhatsApp no ejecuta la app, solo lee el título de la página, por eso cada uno es una página
 aparte que lleva a la app.
 
 | Enlace | Título en WhatsApp | Abre |
 |--------|--------------------|------|
-| `https://voz.tatacare.app/` | TataCare Voz · Modo barrido | Barrido |
-| `https://voz.tatacare.app/pulsaciones/` | TataCare Voz · Modo pulsaciones | Pulsaciones |
-| `https://voz.tatacare.app/cuadricula/` | TataCare Voz · Modo cuadrícula | Cuadrícula |
-| `https://voz.tatacare.app/conectar/#bot=TOKEN` | TataCare Voz · Conectar avisos de Telegram | Barrido, y conecta los avisos |
+| `https://voz.tatacare.app/` | Mi Voz - TataCare · Modo barrido | Barrido |
+| `https://voz.tatacare.app/pulsaciones/` | Mi Voz - TataCare · Modo pulsaciones | Pulsaciones |
+| `https://voz.tatacare.app/cuadricula/` | Mi Voz - TataCare · Modo cuadrícula | Cuadrícula |
+| `https://voz.tatacare.app/conectar/#bot=TOKEN` | Mi Voz - TataCare · Conectar avisos de Telegram | Barrido, y conecta los avisos |
 
 A cualquiera se le puede agregar `#bot=TOKEN` (o `#bot=no`). El título nunca muestra el token:
 lo que va después de `#` no sale del teléfono. WhatsApp guarda la vista previa de cada enlace
@@ -216,7 +216,7 @@ Cada familia usa **su propio bot**, que crea en Telegram; el código no trae nin
 
    (Si publicaste tu propia copia, usa tu dirección en lugar de esta.)
 
-   La app busca sola el grupo y avisa en el grupo *"✅ TataCare Voz quedó conectada en este teléfono
+   La app busca sola el grupo y avisa en el grupo *"✅ Mi Voz - TataCare quedó conectada en este teléfono
    y en el grupo «…»"*. Si algo falla, muestra un mensaje en pantalla (token inválido, grupo
    no encontrado o sin internet); repite el paso 3 y vuelve a abrir el enlace.
 
@@ -275,7 +275,7 @@ no está en el código (el repositorio es público) y se entrega por el enlace.
 
 ### Consejos para quien lo cuida
 
-- TataCare Voz pide mantener la pantalla encendida mientras está visible. El teléfono puede
+- Mi Voz - TataCare pide mantener la pantalla encendida mientras está visible. El teléfono puede
   denegarlo por batería baja o ahorro de energía. Comprobar que la pantalla sigue
   encendida pasado el tiempo de apagado habitual y tener el cargador cerca.
 - Si apoya la mano y se activa Ayuda sin querer, avisar para ajustar el tiempo

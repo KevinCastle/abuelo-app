@@ -34,7 +34,8 @@ if (location.search === '?inicio=dev') {
   } catch {}
 }
 </script>`;
+write('vincular/index.html', read('vincular/index.html').replaceAll(/Mi Voz(?: - TataCare)?/g, 'Voz Dev'));
 const html = read('index.html')
-  .replaceAll('TataCare Voz', 'Voz Dev')
+  .replaceAll(/Mi Voz(?: - TataCare)?/g, 'Voz Dev')
   .replaceAll('https://voz.tatacare.app/', 'https://tatacare-voz-dev.vercel.app/');
 write('index.html', html.includes(firstLaunch) ? html : html.replace('</head>', firstLaunch + '\n</head>'));

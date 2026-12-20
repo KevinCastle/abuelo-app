@@ -5,15 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="theme-color" content="#14584E">
 <meta name="mobile-web-app-capable" content="yes">
-<title>TataCare Voz</title>
-<meta property="og:title" content="TataCare Voz · Modo barrido">
+<title>Mi Voz - TataCare</title>
+<meta property="og:title" content="Mi Voz - TataCare · Modo barrido">
 <meta property="og:description" content="Toda la pantalla es un botón: la app recorre las opciones y se toca para elegir.">
-<meta property="og:image" content="https://voz.tatacare.app/icon-512.png">
+<meta property="og:image" content="https://voz.tatacare.app/icon-512.png?v=coral">
 <meta property="og:type" content="website">
 <meta name="description" content="Toda la pantalla es un botón: la app recorre las opciones y se toca para elegir.">
+<meta name="apple-mobile-web-app-title" content="Mi Voz">
+<meta name="application-name" content="Mi Voz">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png?v=coral">
+<link rel="apple-touch-icon" sizes="180x180" href="icon-apple-180.png">
 <link rel="preload" href="fonts/atkinson-800.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/atkinson-700.woff2" as="font" type="font/woff2" crossorigin>
 <style>
@@ -136,10 +138,10 @@
 <div id="pulsos" hidden></div>
 <a id="vincular-tatacare" href="vincular/" hidden>Vincular con TataCare</a>
 <button id="atendida" hidden>Ayuda atendida</button>
-<aside id="instalacion" hidden aria-label="Instalar TataCare Voz">
+<aside id="instalacion" hidden aria-label="Instalar Mi Voz - TataCare">
   <div class="instalacion-fila">
-    <img src="icon-192.png" alt="" width="42" height="42">
-    <div class="instalacion-texto"><strong>TataCare Voz</strong><small>Acceso desde el inicio</small></div>
+    <img src="icon-192.png?v=coral" alt="" width="42" height="42">
+    <div class="instalacion-texto"><strong>Mi Voz</strong><small>Acceso desde el inicio</small></div>
     <button id="instalar" type="button" aria-describedby="instalacion-ayuda">Instalar</button>
     <button id="cerrar-instalacion" type="button" aria-label="Cerrar aviso de instalación">×</button>
   </div>
@@ -636,7 +638,7 @@ const guardar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } 
 })();
 function conectar(bot, chat, titulo) {
   guardar(AVISO, { bot, chat });
-  encolar(`✅ TataCare Voz quedó conectada en este teléfono${titulo ? ` y en el grupo «${titulo}»` : ''}. Aquí llegará lo que elija.`, true, false);
+  encolar(`✅ Mi Voz - TataCare quedó conectada en este teléfono${titulo ? ` y en el grupo «${titulo}»` : ''}. Aquí llegará lo que elija.`, true, false);
 }
 /* Solo con el token (#bot=TOKEN): busca el último grupo donde alguien le escribió al bot
    (por ejemplo /hola@bot) o adonde lo agregaron. Telegram guarda eso 24 horas.
@@ -644,7 +646,7 @@ function conectar(bot, chat, titulo) {
 async function detectarGrupo(bot) {
   try {
     const r = await (await fetch(`https://api.telegram.org/bot${bot}/getUpdates`)).json();
-    if (!r.ok) { alert('TataCare Voz: el token del bot no es válido. Revisa el enlace.'); return; }
+    if (!r.ok) { alert('Mi Voz - TataCare: el token del bot no es válido. Revisa el enlace.'); return; }
     let grupo = null;
     for (const u of r.result) {
       const m = u.message || u.my_chat_member || u.edited_message;
@@ -653,10 +655,10 @@ async function detectarGrupo(bot) {
         grupo = { id: String(m.migrate_to_chat_id || c.id), titulo: c.title };   // el grupo pudo pasar a supergrupo
       }
     }
-    if (!grupo) { alert('TataCare Voz: no encontré el grupo. Escribe /hola@nombre_del_bot en el grupo y abre el enlace otra vez.'); return; }
+    if (!grupo) { alert('Mi Voz - TataCare: no encontré el grupo. Escribe /hola@nombre_del_bot en el grupo y abre el enlace otra vez.'); return; }
     conectar(bot, grupo.id, grupo.titulo);
   } catch (_) {
-    alert('TataCare Voz: sin internet. Abre el enlace otra vez cuando haya conexión.');
+    alert('Mi Voz - TataCare: sin internet. Abre el enlace otra vez cuando haya conexión.');
   }
 }
 let ultimaAyudaAviso = 0, ultimoMensaje = '';

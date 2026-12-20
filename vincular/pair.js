@@ -69,7 +69,7 @@
       announce('Conectando este teléfono con TataCare…');
       await client().pair(normalized, alias.value.trim());
       if (!render()) throw new Error('No se pudo guardar la vinculación en esta instalación. Vuelve a intentarlo.');
-      announce('Teléfono vinculado. Ya puedes volver a TataCare Voz.');
+      announce('Teléfono vinculado. Ya puedes volver a Mi Voz - TataCare.');
       $('paired-title').focus();
     } catch (error) { showError(error); }
     finally { setBusy(false); }
@@ -154,7 +154,7 @@
             alias.focus();
             return;
           }
-          if (results.length) $('scan-status').textContent = 'Ese QR no es un código de TataCare Voz. Genera uno en Más → TataCare Voz.';
+          if (results.length) $('scan-status').textContent = 'Ese QR no es un código de Mi Voz - TataCare. Genera uno en Más → TataCare Voz.';
         } catch (_) { /* Puede faltar un fotograma al iniciar la cámara. */ }
         if (session === scanSession) scanTimer = setTimeout(scan, 350);
       };

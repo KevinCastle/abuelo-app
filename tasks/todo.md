@@ -90,3 +90,16 @@ Publicado en tatacare.app y voz.tatacare.app. Esquema verificado en desarrollo y
 - [x] Verificar que la PWA siga enviando todas las opciones y correcciones a Telegram cuando está configurado. La selección de destinatarios solo se aplica en TataCare.
 
 17 pruebas correctas. Chromium sin conexión encoló cinco frases, cinco correcciones y Ayuda en Telegram. Los recursos de Voz siguen idénticos a la fase 4 publicada. No se enviaron mensajes reales.
+
+## Nombre de instalación e iconos de Mi Voz
+- [x] Actualizar nombre completo, etiqueta corta y caché sin cambiar el dominio, la ruta de inicio ni el almacenamiento.
+- [x] Verificar la identidad de la PWA, el banner y la variante de desarrollo.
+- [x] Comparar opciones de color con TataCare conservando la burbuja, el techo y el corazón. Esperar la elección antes de cambiar los iconos instalables.
+
+17 pruebas correctas. Chromium verificó el manifiesto, el banner a 320 px y las cuatro variantes en fondos claro y oscuro. La copia de desarrollo conserva Voz Dev. Se eligió la opción D.
+
+## Publicación del icono coral
+- [x] Aplicar el diseño D en el manifiesto, accesos, instalación y caché.
+- [x] Verificar el banner, el modo sin red y las rutas públicas, publicar en Vercel y sincronizar GitHub.
+
+17 pruebas correctas. Chromium a 320 y 390 px, con y sin conexión. Vercel dpl_CDBPJZESxv7fh5NP1pbonoQ6p5kS activo en voz.tatacare.app, 15 recursos idénticos a los locales. Pendiente observar la actualización del icono en teléfonos ya instalados.
