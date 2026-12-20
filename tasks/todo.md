@@ -103,3 +103,7 @@ Publicado en tatacare.app y voz.tatacare.app. Esquema verificado en desarrollo y
 - [x] Verificar el banner, el modo sin red y las rutas públicas, publicar en Vercel y sincronizar GitHub.
 
 17 pruebas correctas. Chromium a 320 y 390 px, con y sin conexión. Vercel dpl_CDBPJZESxv7fh5NP1pbonoQ6p5kS activo en voz.tatacare.app, 15 recursos idénticos a los locales. Pendiente observar la actualización del icono en teléfonos ya instalados.
+
+## Referencias tras el cambio de nombre del repositorio
+- [x] Actualizar el enlace de GitHub Pages y el ejemplo de Telegram sin mover la carpeta local.
+- [x] Verificar ambas URL (HTTP 200), la ausencia del nombre anterior en los archivos versionados y las 17 pruebas.

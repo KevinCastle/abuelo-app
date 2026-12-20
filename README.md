@@ -9,7 +9,7 @@ está preguntando. El sí / no lo responde con la cabeza, por eso no está en la
 
 - **Dominio activo** — https://voz.tatacare.app/
 - **Pruebas en Vercel** — https://tatacare-voz.vercel.app/
-- **Instalación anterior** — https://kevincastle.github.io/abuelo-app/
+- **GitHub Pages** — https://kevincastle.github.io/tatacare-voz/
 
 ### Cambio de teléfono o dominio
 
