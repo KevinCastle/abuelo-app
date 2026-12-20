@@ -1,6 +1,6 @@
 {
-  "name": "Mi voz",
-  "short_name": "Mi voz",
+  "name": "Mi Voz - TataCare",
+  "short_name": "Mi Voz",
   "description": "Comunicación con un solo botón",
   "lang": "es",
   "start_url": "./",
@@ -8,22 +8,22 @@
   "display": "fullscreen",
   "orientation": "portrait",
   "background_color": "#000000",
-  "theme_color": "#000000",
+  "theme_color": "#14584E",
   "icons": [
     {
-      "src": "icon-192.png",
+      "src": "icon-192.png?v=coral",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icon-512.png",
+      "src": "icon-512.png?v=coral",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icon-maskable-512.png",
+      "src": "icon-maskable-512.png?v=coral",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
@@ -31,12 +31,18 @@
   ],
   "shortcuts": [
     {
+      "name": "Vincular con TataCare",
+      "short_name": "Vincular",
+      "url": "./vincular/",
+      "icons": [{ "src": "icon-192.png?v=coral", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
       "name": "Modo barrido (un toque)",
       "short_name": "Barrido",
       "url": "./?modo=barrido",
       "icons": [
         {
-          "src": "icon-192.png",
+          "src": "icon-192.png?v=coral",
           "sizes": "192x192",
           "type": "image/png"
         }
@@ -48,7 +54,7 @@
       "url": "./?modo=pulsaciones",
       "icons": [
         {
-          "src": "icon-192.png",
+          "src": "icon-192.png?v=coral",
           "sizes": "192x192",
           "type": "image/png"
         }
@@ -60,7 +66,7 @@
       "url": "./?modo=cuadricula",
       "icons": [
         {
-          "src": "icon-192.png",
+          "src": "icon-192.png?v=coral",
           "sizes": "192x192",
           "type": "image/png"
         }

@@ -1,0 +1,7 @@
+.env*
+.git/
+tasks/
+README.md
+scripts/
+tests/
+*.svg

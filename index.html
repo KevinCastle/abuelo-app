@@ -3,17 +3,19 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#14584E">
 <meta name="mobile-web-app-capable" content="yes">
-<title>Mi voz</title>
-<meta property="og:title" content="Mi voz · Modo barrido">
+<title>Mi Voz - TataCare</title>
+<meta property="og:title" content="Mi Voz - TataCare · Modo barrido">
 <meta property="og:description" content="Toda la pantalla es un botón: la app recorre las opciones y se toca para elegir.">
-<meta property="og:image" content="https://kevincastle.github.io/abuelo-app/icon-512.png">
+<meta property="og:image" content="https://voz.tatacare.app/icon-512.png?v=coral">
 <meta property="og:type" content="website">
 <meta name="description" content="Toda la pantalla es un botón: la app recorre las opciones y se toca para elegir.">
+<meta name="apple-mobile-web-app-title" content="Mi Voz">
+<meta name="application-name" content="Mi Voz">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png?v=coral">
+<link rel="apple-touch-icon" sizes="180x180" href="icon-apple-180.png">
 <link rel="preload" href="fonts/atkinson-800.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/atkinson-700.woff2" as="font" type="font/woff2" crossorigin>
 <style>
@@ -46,23 +48,35 @@
     bottom: var(--alto-instalacion, 112px);
   }
   #instalacion { position: fixed; bottom: max(10px, env(safe-area-inset-bottom)); left: 10px; right: 10px;
-    z-index: 20; max-width: 520px; margin: 0 auto; padding: 12px; border: 1px solid #66778d;
-    border-radius: 18px; background: #17263a; color: #fff; box-shadow: 0 5px 24px #0008;
+    z-index: 20; max-width: 520px; margin: 0 auto; padding: 12px; border: 1px solid #73968c;
+    border-radius: 18px; background: #14584E; color: #FAF6EF; box-shadow: 0 5px 24px #0008;
     font-size: 15px; line-height: 1.3; touch-action: manipulation; }
   #instalacion .instalacion-fila { display: flex; align-items: center; gap: 10px; }
   #instalacion img { width: 42px; height: 42px; border-radius: 10px; flex: none; }
   #instalacion .instalacion-texto { flex: 1; min-width: 0; }
   #instalacion strong { display: block; font-size: 17px; }
-  #instalacion small { display: block; color: #d3deed; font-size: 13px; }
+  #instalacion small { display: block; color: #FAF6EF; font-size: 13px; }
   #instalacion button { min-height: 44px; border: 0; border-radius: 10px; padding: 8px 12px;
     font: 700 15px Atkinson, system-ui, sans-serif; cursor: pointer; }
-  #instalar { background: #fff; color: #14243b; }
-  #instalacion #cerrar-instalacion { background: transparent; color: #fff; min-width: 44px; font-size: 24px; padding: 4px; }
+  #instalar { background: #FAF6EF; color: #14584E; }
+  #instalacion #cerrar-instalacion { background: transparent; color: #FAF6EF; min-width: 44px; font-size: 24px; padding: 4px; }
   #instalacion button:focus-visible { outline: 3px solid #ffd000; outline-offset: 3px; }
   #instalacion button:hover { filter: brightness(.9); }
   #instalacion button:disabled { opacity: .6; cursor: wait; }
   #instalacion-ayuda { padding-top: 10px; }
   @media (max-width: 360px) { #instalacion img { display: none; } }
+  /* Acceso de preparación con espacio propio, también en la app instalada. */
+  #vincular-tatacare { position: fixed; top: 0; left: 0; right: 0; z-index: 20;
+    display: flex; align-items: center; justify-content: center; min-height: 52px;
+    padding: max(10px, env(safe-area-inset-top)) 14px 10px; background: #14584E;
+    color: #FAF6EF; font: 700 17px Atkinson, system-ui, sans-serif;
+    text-align: center; text-underline-offset: 4px; touch-action: manipulation; }
+  #vincular-tatacare:focus-visible { outline: 3px solid #ffd000; outline-offset: -4px; }
+  #vincular-tatacare:hover { background: #1b6c60; }
+  body.con-vinculacion #pantalla, body.con-vinculacion #cuadricula, body.con-vinculacion #pulsos {
+    top: var(--alto-vinculacion, 52px);
+  }
+  body.con-vinculacion #sonido { top: calc(var(--alto-vinculacion, 52px) + 3vmin); }
   /* Señal visual de que la app está sonando (voz o pitidos): para quien no oye o no sabe si suena.
      Arriba a la derecha: es para quien acompaña o no oye (el abuelo no ve ese lado). */
   #sonido { position: fixed; right: 3vmin; top: 3vmin; width: clamp(3.2rem, 15vmin, 7rem); aspect-ratio: 1;
@@ -122,11 +136,12 @@
 <div id="pantalla"><div id="ruta"></div><div id="icono"></div><div id="palabra">Toca</div></div>
 <div id="cuadricula" hidden></div>
 <div id="pulsos" hidden></div>
+<a id="vincular-tatacare" href="vincular/" hidden>Vincular con TataCare</a>
 <button id="atendida" hidden>Ayuda atendida</button>
-<aside id="instalacion" hidden aria-label="Instalar Mi voz">
+<aside id="instalacion" hidden aria-label="Instalar Mi Voz - TataCare">
   <div class="instalacion-fila">
-    <img src="icon-192.png" alt="" width="42" height="42">
-    <div class="instalacion-texto"><strong>Mi voz</strong><small>Acceso desde el inicio</small></div>
+    <img src="icon-192.png?v=coral" alt="" width="42" height="42">
+    <div class="instalacion-texto"><strong>Mi Voz</strong><small>Acceso desde el inicio</small></div>
     <button id="instalar" type="button" aria-describedby="instalacion-ayuda">Instalar</button>
     <button id="cerrar-instalacion" type="button" aria-label="Cerrar aviso de instalación">×</button>
   </div>
@@ -134,6 +149,8 @@
 </aside>
 <div id="sonido" hidden aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 8a5 5 0 0 1 0 8"/> <path d="M17.7 5a9 9 0 0 1 0 14"/> <path d="M6 15h-2a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 1 -1h2l3.5 -4.5a.8 .8 0 0 1 1.5 .5v14a.8 .8 0 0 1 -1.5 .5l-3.5 -4.5"/></svg></div>
 
+<script src="voice-config.js"></script>
+<script defer src="voice-sync.js"></script>
 <script>
 /* ===================== CONFIGURACIÓN ===================== */
 /* Íconos: Tabler Icons (MIT, https://tabler.io/icons), copiados aquí para que funcionen sin internet.
@@ -178,6 +195,7 @@ const CONFIG = {
   msMantenerAyuda: 3000,    // mantener presionado = ayuda (en cualquier nivel)
   repetirAyuda: false,      // repetir cada 15 s hasta confirmar en el teléfono
   velocidadVoz: 0.85,
+  voiceLanguage: 'auto',
   repeticionesAlElegir: 2,
   // Pulsaciones
   msEsperaPulsos: 1500,       // pausa sin tocar que cierra la cuenta de toques
@@ -196,45 +214,45 @@ const ATAJOS = [];
 /* Categorías: cada una con su color y su tono, para reconocerlas sin escuchar todo */
 const CATEGORIAS = [
   { palabra: 'Necesito', icono: 'pray', emoji: '🙏', color: '#086e7c', tono: 520, opciones: [
-    { palabra: 'Agua',                  icono: 'droplet', emoji: '💧', color: '#0050ff', frase: 'Quiero agua' },
-    { palabra: 'Comida',                icono: 'tools-kitchen-2', emoji: '🍽️', color: '#ff8c00', frase: 'Tengo hambre' },
-    { palabra: 'Baño',                  icono: 'toilet-paper', emoji: '🚽', color: '#00a000', frase: 'Necesito ir al baño' },
-    { palabra: 'Silencio',              icono: 'volume-3', emoji: '🔇', color: '#c8006c', frase: 'Necesito silencio' },
+    { palabra: 'Agua',                  icono: 'droplet', emoji: '💧', color: '#0050ff', kind: 'need.water', frase: 'Quiero agua' },
+    { palabra: 'Comida',                icono: 'tools-kitchen-2', emoji: '🍽️', color: '#ff8c00', kind: 'need.food', frase: 'Tengo hambre' },
+    { palabra: 'Baño',                  icono: 'toilet-paper', emoji: '🚽', color: '#00a000', kind: 'need.bathroom', frase: 'Necesito ir al baño' },
+    { palabra: 'Silencio',              icono: 'volume-3', emoji: '🔇', color: '#c8006c', kind: 'need.silence', frase: 'Necesito silencio' },
   ]},
   { palabra: 'Me siento', icono: 'heart', emoji: '❤️', color: '#b00020', tono: 660, opciones: [
-    { palabra: 'Calambres', icono: 'bolt', emoji: '⚡', color: '#e08400', frase: 'Tengo calambres' },
-    { palabra: 'Dolor',    icono: 'bandage', emoji: '🤕', color: '#d00000', frase: 'Me duele algo' },
-    { palabra: 'Frío',     icono: 'snowflake', emoji: '🥶', color: '#0090ff', frase: 'Tengo frío' },
-    { palabra: 'Calor',    icono: 'sun', emoji: '🥵', color: '#ff5a00', frase: 'Tengo calor' },
-    { palabra: 'Incómodo', icono: 'mood-sad', emoji: '😣', color: '#8a5a00', frase: 'Estoy incómodo' },
-    { palabra: 'Cansado',  icono: 'zzz', emoji: '😴', color: '#5a3cc8', frase: 'Estoy cansado' },
+    { palabra: 'Calambres', icono: 'bolt', emoji: '⚡', color: '#e08400', kind: 'feel.cramps', frase: 'Tengo calambres' },
+    { palabra: 'Dolor',    icono: 'bandage', emoji: '🤕', color: '#d00000', kind: 'feel.pain', frase: 'Me duele algo' },
+    { palabra: 'Frío',     icono: 'snowflake', emoji: '🥶', color: '#0090ff', kind: 'feel.cold', frase: 'Tengo frío' },
+    { palabra: 'Calor',    icono: 'sun', emoji: '🥵', color: '#ff5a00', kind: 'feel.hot', frase: 'Tengo calor' },
+    { palabra: 'Incómodo', icono: 'mood-sad', emoji: '😣', color: '#8a5a00', kind: 'feel.uncomfortable', frase: 'Estoy incómodo' },
+    { palabra: 'Cansado',  icono: 'zzz', emoji: '😴', color: '#5a3cc8', kind: 'feel.tired', frase: 'Estoy cansado' },
   ]},
   { palabra: 'Personas', icono: 'users', emoji: '👥', color: '#7a00b0', tono: 800, opciones: [
-    { palabra: 'Enfermera', icono: 'nurse', emoji: '👩‍⚕️', color: '#00715f', frase: 'Llamen a la enfermera' },
-    { palabra: 'Gretty',    inicial: 'G',   color: '#c000c0', frase: 'Llamen a Gretty' },
-    { palabra: 'María',     inicial: 'MT',  color: '#0060d0', frase: 'Llamen a María' },
-    { palabra: 'Maritza',   inicial: 'M',   color: '#b84400', frase: 'Llamen a Maritza' },
+    { palabra: 'Enfermera', icono: 'nurse', emoji: '👩‍⚕️', color: '#00715f', kind: 'people.nurse', frase: 'Llamen a la enfermera' },
+    { palabra: 'Gretty',    inicial: 'G',   color: '#c000c0', kind: 'people.p1', frase: 'Llamen a Gretty' },
+    { palabra: 'María',     inicial: 'MT',  color: '#0060d0', kind: 'people.p2', frase: 'Llamen a María' },
+    { palabra: 'Maritza',   inicial: 'M',   color: '#b84400', kind: 'people.p3', frase: 'Llamen a Maritza' },
   ]},
   { palabra: 'Quiero', icono: 'star', emoji: '⭐', color: '#e08400', tono: 960, opciones: [
-    { palabra: 'Acostarme',  icono: 'bed', emoji: '🛏️', color: '#3050c0', frase: 'Quiero acostarme' },
-    { palabra: 'Sentarme',   icono: 'armchair', emoji: '🪑', color: '#8a5a00', frase: 'Quiero sentarme' },
-    { palabra: 'Subir las piernas', icono: 'arrow-big-up', emoji: '🦵', color: '#006a78', frase: 'Quiero subir las piernas' },
-    { palabra: 'Televisión', icono: 'device-tv', emoji: '📺', color: '#202020', frase: 'Quiero ver televisión' },
-    { palabra: 'Música',     icono: 'music', emoji: '🎵', color: '#c00070', frase: 'Quiero escuchar música' },
-    { palabra: 'Salir',      icono: 'door-exit', emoji: '🚪', color: '#007000', frase: 'Quiero salir' },
+    { palabra: 'Acostarme',  icono: 'bed', emoji: '🛏️', color: '#3050c0', kind: 'want.lie', frase: 'Quiero acostarme' },
+    { palabra: 'Sentarme',   icono: 'armchair', emoji: '🪑', color: '#8a5a00', kind: 'want.sit', frase: 'Quiero sentarme' },
+    { palabra: 'Subir las piernas', icono: 'arrow-big-up', emoji: '🦵', color: '#006a78', kind: 'want.legs', frase: 'Quiero subir las piernas' },
+    { palabra: 'Televisión', icono: 'device-tv', emoji: '📺', color: '#202020', kind: 'want.tv', frase: 'Quiero ver televisión' },
+    { palabra: 'Música',     icono: 'music', emoji: '🎵', color: '#c00070', kind: 'want.music', frase: 'Quiero escuchar música' },
+    { palabra: 'Salir',      icono: 'door-exit', emoji: '🚪', color: '#007000', kind: 'want.out', frase: 'Quiero salir' },
   ]},
 ];
 
 /* Para todo lo que no está, que le pregunten con sí / no */
-const OTRA_COSA = { palabra: 'Otra cosa', icono: 'question-mark', emoji: '❓', color: '#505050', frase: 'Quiero decir otra cosa. Pregúntenme.' };
+const OTRA_COSA = { palabra: 'Otra cosa', icono: 'question-mark', emoji: '❓', color: '#505050', kind: 'other.other', frase: 'Quiero decir otra cosa. Pregúntenme.' };
 
 /* Se agrega al final para conservar las posiciones que ya aprendió. */
 const QUIERO_DECIR = { palabra: 'Quiero decir', icono: 'message-circle', emoji: '💬', color: '#005c99', tono: 1120, opciones: [
-  { palabra: 'Te quiero',       icono: 'heart', emoji: '❤️', color: '#b00048', frase: 'Te quiero' },
-  { palabra: 'Gracias',         icono: 'pray', emoji: '🙏', color: '#8a5a00', frase: 'Gracias' },
-  { palabra: 'Estoy bien',      icono: 'sun', emoji: '😊', color: '#007000', frase: 'Estoy bien' },
-  { palabra: 'Estoy triste',    icono: 'mood-sad', emoji: '😢', color: '#3050c0', frase: 'Estoy triste' },
-  { palabra: 'Quiero compañía', icono: 'users', emoji: '🤗', color: '#7a00b0', frase: 'Quiero compañía' },
+  { palabra: 'Te quiero',       icono: 'heart', emoji: '❤️', color: '#b00048', kind: 'say.love', frase: 'Te quiero' },
+  { palabra: 'Gracias',         icono: 'pray', emoji: '🙏', color: '#8a5a00', kind: 'say.thanks', frase: 'Gracias' },
+  { palabra: 'Estoy bien',      icono: 'sun', emoji: '😊', color: '#007000', kind: 'say.well', frase: 'Estoy bien' },
+  { palabra: 'Estoy triste',    icono: 'mood-sad', emoji: '😢', color: '#3050c0', kind: 'say.sad', frase: 'Estoy triste' },
+  { palabra: 'Quiero compañía', icono: 'users', emoji: '🤗', color: '#7a00b0', kind: 'say.company', frase: 'Quiero compañía' },
 ] };
 
 /* Último paso dentro de cada categoría: vuelve a las categorías sin decir nada */
@@ -246,7 +264,7 @@ const AYUDA = { palabra: 'Ayuda', icono: 'bell-ringing', emoji: '🔔', color: '
 /* ========================================================= */
 
 const CORREGIR = { palabra: 'Me equivoqué', icono: 'arrow-big-left', emoji: '↩️', color: '#46505a', frase: 'Me equivoqué' };
-const NIVEL_RAIZ = [...ATAJOS, ...CATEGORIAS, OTRA_COSA, QUIERO_DECIR, CORREGIR];
+let NIVEL_RAIZ = [...ATAJOS, ...CATEGORIAS, OTRA_COSA, QUIERO_DECIR, CORREGIR];
 
 const $p = document.getElementById('pantalla');
 const $r = document.getElementById('ruta');
@@ -261,7 +279,7 @@ function cargarVoz() {
   const norm = l => l.replace('_', '-').toLowerCase();
   // Primero voces instaladas en el teléfono (funcionan sin internet), luego las de red
   for (const local of [true, false]) {
-    for (const p of PREFERENCIA_VOZ) {
+    for (const p of CONFIG.voiceLanguage === 'auto' ? PREFERENCIA_VOZ : [CONFIG.voiceLanguage, ...PREFERENCIA_VOZ]) {
       const v = vs.find(v => v.localService === local && norm(v.lang) === p.toLowerCase());
       if (v) { voz = v; return; }
     }
@@ -341,7 +359,7 @@ function dibujarIcono(op) {
   if (op.inicial) {
     const tam = op.inicial.length > 1 ? 15 : 26;
     return `<svg viewBox="0 0 24 24" aria-hidden="true" style="overflow:visible"><text x="0" y="12" dominant-baseline="central"
-      font-family="Atkinson, system-ui, sans-serif" font-weight="800" font-size="${tam}" fill="currentColor">${op.inicial}</text></svg>`;
+      font-family="Atkinson, system-ui, sans-serif" font-weight="800" font-size="${tam}" fill="currentColor">${escapeText(op.inicial)}</text></svg>`;
   }
   return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONOS[op.icono] || ''}</svg>`;
 }
@@ -369,6 +387,7 @@ function mostrar(op, ruta = '') {
   if (!op) { op = REPOSO; ruta = ''; }
   pintar(op.color);
   $r.textContent = ruta; $i.innerHTML = dibujarIcono(op); $w.textContent = op.palabra;
+  actualizarVinculacion();
   ajustarPalabra();
 }
 addEventListener('resize', ajustarPalabra);
@@ -397,11 +416,13 @@ function vista(cual) {
   $p.hidden = cual !== 'pantalla';
   $cuad.hidden = cual !== 'cuadricula';
   $puls.hidden = cual !== 'pulsos';
+  actualizarVinculacion();
 }
 
 /* Emoji o inicial, para cuadrícula y pulsaciones */
+const escapeText = text => String(text).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function figura(op) {
-  if (op.inicial) return `<span class="inicial${op.inicial.length > 1 ? ' dos' : ''}">${op.inicial}</span>`;
+  if (op.inicial) return `<span class="inicial${op.inicial.length > 1 ? ' dos' : ''}">${escapeText(op.inicial)}</span>`;
   return `<span class="emoji">${op.emoji || ''}</span>`;
 }
 
@@ -454,7 +475,7 @@ function dibujarCuadricula() {
       const f = fondo(op.color);
       const ancho = resto && k === items.length - 1 ? ` style="grid-column:span ${cols - resto + 1};` : ' style="';
       return `<div class="celda" data-i="${k}"${ancho}background-color:${op.color};background-image:${f.imagen};color:${f.texto}">
-        ${figura(op)}<span class="texto">${op.palabra}</span></div>`;
+        ${figura(op)}<span class="texto">${escapeText(op.palabra)}</span></div>`;
     }).join('')}</div>`;
   $cuad._items = items;
 }
@@ -499,9 +520,9 @@ function dibujarPulsos(estado = '') {
       const f = fondo(op.color);
       const clase = marcada < 0 ? '' : (k === marcada ? ' marcada' : ' apagada');
       return `<div class="fila${clase}" style="background-color:${op.color};background-image:${f.imagen};color:${f.texto}">
-        <span class="n">${k + 1}</span>${figura(op)}<span class="texto">${op.palabra}</span></div>`;
+        <span class="n">${k + 1}</span>${figura(op)}<span class="texto">${escapeText(op.palabra)}</span></div>`;
     }).join('')}</div>
-    <div class="pie">Mantén presionado 3 segundos para pedir ayuda</div>`;
+    <div class="pie">Mantén presionado ${CONFIG.msMantenerAyuda / 1000} segundos para pedir ayuda</div>`;
 }
 function pulInactividad() {
   clearTimeout(pul.tInactivo);
@@ -551,8 +572,8 @@ const pulsaciones = {
   },
 };
 
-const MODO = elegirModo();
-const modo = { barrido, pulsaciones, cuadricula }[MODO];
+let MODO = elegirModo();
+let modo = { barrido, pulsaciones, cuadricula }[MODO];
 
 /* ---------- Elegir: mensaje grande a pantalla completa, en todos los modos ---------- */
 let bloqueadoHasta = 0, mensaje = false;
@@ -564,6 +585,7 @@ atendida.addEventListener('click', () => {
   atendida.hidden = true;
   clearTimeout(timerFrase);
   speechSynthesis.cancel();
+  window.VoiceSync?.ack?.();
   ultimaAyudaAviso = 0;
   encolar('✅ Ayuda marcada como atendida en el teléfono', true, true);
   bloqueadoHasta = 0;
@@ -581,6 +603,7 @@ function elegir(op, ruta = '') {
   avisar(op, ruta);
   bloqueadoHasta = Date.now() + 4000;            // evita que un toque extra cambie el mensaje
   clearTimeout(timerReposo);
+  if (op.alarma && window.VoiceSync?.device?.()) atendida.hidden = false;
   if (op.alarma && CONFIG.repetirAyuda) {
     atendida.hidden = false;
     clearInterval(repeticionAyuda);
@@ -591,7 +614,7 @@ function elegir(op, ruta = '') {
     }, 15000);
     return;
   }
-  timerReposo = setTimeout(() => { if (mensaje) { mensaje = false; modo.inicio(); } }, 8000);
+  timerReposo = setTimeout(() => { if (mensaje) { atendida.hidden = true; mensaje = false; modo.inicio(); } }, 8000);
 }
 let timerReposo = null, timerFrase = null;
 
@@ -615,7 +638,7 @@ const guardar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } 
 })();
 function conectar(bot, chat, titulo) {
   guardar(AVISO, { bot, chat });
-  encolar(`✅ Mi voz quedó conectada en este teléfono${titulo ? ` y en el grupo «${titulo}»` : ''}. Aquí llegará lo que elija.`, true, false);
+  encolar(`✅ Mi Voz - TataCare quedó conectada en este teléfono${titulo ? ` y en el grupo «${titulo}»` : ''}. Aquí llegará lo que elija.`, true, false);
 }
 /* Solo con el token (#bot=TOKEN): busca el último grupo donde alguien le escribió al bot
    (por ejemplo /hola@bot) o adonde lo agregaron. Telegram guarda eso 24 horas.
@@ -623,7 +646,7 @@ function conectar(bot, chat, titulo) {
 async function detectarGrupo(bot) {
   try {
     const r = await (await fetch(`https://api.telegram.org/bot${bot}/getUpdates`)).json();
-    if (!r.ok) { alert('Mi voz: el token del bot no es válido. Revisa el enlace.'); return; }
+    if (!r.ok) { alert('Mi Voz - TataCare: el token del bot no es válido. Revisa el enlace.'); return; }
     let grupo = null;
     for (const u of r.result) {
       const m = u.message || u.my_chat_member || u.edited_message;
@@ -632,10 +655,10 @@ async function detectarGrupo(bot) {
         grupo = { id: String(m.migrate_to_chat_id || c.id), titulo: c.title };   // el grupo pudo pasar a supergrupo
       }
     }
-    if (!grupo) { alert('Mi voz: no encontré el grupo. Escribe /hola@nombre_del_bot en el grupo y abre el enlace otra vez.'); return; }
+    if (!grupo) { alert('Mi Voz - TataCare: no encontré el grupo. Escribe /hola@nombre_del_bot en el grupo y abre el enlace otra vez.'); return; }
     conectar(bot, grupo.id, grupo.titulo);
   } catch (_) {
-    alert('Mi voz: sin internet. Abre el enlace otra vez cuando haya conexión.');
+    alert('Mi Voz - TataCare: sin internet. Abre el enlace otra vez cuando haya conexión.');
   }
 }
 let ultimaAyudaAviso = 0, ultimoMensaje = '';
@@ -644,11 +667,14 @@ function avisar(op, ruta) {
     ultimoMensaje = '';
     if (Date.now() - ultimaAyudaAviso < 15000) return;   // la Ayuda sin sonido se repite al soltar: un solo aviso
     ultimaAyudaAviso = Date.now();
+    window.VoiceSync?.help();
     encolar('🔔 AYUDA: pidió que vengan', false, true);
   } else if (op === CORREGIR) {
+    window.VoiceSync?.correct?.();
     encolar(ultimoMensaje ? '↩️ Me equivoqué al decir “' + ultimoMensaje + '”' : '↩️ Me equivoqué', CONFIG.avisosSilenciosos, false);
     ultimoMensaje = '';
   } else {
+    if (op.kind) void window.VoiceSync?.phrase?.(op.kind);
     ultimoMensaje = op.frase;
     encolar(`${op.emoji || '👤'} ${ruta ? ruta + ' › ' : ''}${op.palabra}\n“${op.frase}”`, CONFIG.avisosSilenciosos, false);
   }
@@ -804,6 +830,43 @@ document.addEventListener('pointercancel', e => { if (!e.isPrimary) return; pres
 document.addEventListener('contextmenu', e => e.preventDefault());
 addEventListener('resize', () => { if (MODO === 'cuadricula' && !$cuad.hidden) dibujarCuadricula(); });
 
+/* El enlace queda fuera de los gestos de comunicación y del aviso de instalación. */
+const vincularTataCare = document.getElementById('vincular-tatacare');
+function actualizarVinculacion() {
+  const enlace = document.getElementById('vincular-tatacare');
+  const visible = Boolean(window.VoiceSync) && !window.VoiceSync.device() && !mensaje;
+  enlace.hidden = !visible;
+  document.body.classList.toggle('con-vinculacion', visible);
+  if (visible) document.body.style.setProperty('--alto-vinculacion', enlace.getBoundingClientRect().height + 'px');
+  requestAnimationFrame(ajustarPalabra);
+}
+for (const tipo of ['pointerdown', 'pointerup', 'pointercancel', 'contextmenu']) {
+  vincularTataCare.addEventListener(tipo, e => {
+    e.stopPropagation();
+    presionando = false;
+    clearTimeout(timerAyuda);
+  });
+}
+// El cliente es defer. Releer al cargar y al volver de vincular, incluso con bfcache.
+addEventListener('DOMContentLoaded', actualizarVinculacion);
+addEventListener('pageshow', actualizarVinculacion);
+addEventListener('storage', actualizarVinculacion);
+if (window.ResizeObserver) new ResizeObserver(() => {
+  if (!vincularTataCare.hidden) {
+    document.body.style.setProperty('--alto-vinculacion', vincularTataCare.getBoundingClientRect().height + 'px');
+    requestAnimationFrame(ajustarPalabra);
+  }
+}).observe(vincularTataCare);
+
+// Se vuelve a consultar el estado si el tablero está ocupado. Nunca cancelar la voz del usuario.
+window.announceVoiceResponse = nombre => {
+  if (document.hidden || mensaje || !atendida.hidden || presionando || Date.now() < finPitidos ||
+      speechSynthesis.speaking || speechSynthesis.pending || timer !== null ||
+      pul.cuenta || pul.pendiente || pul.categoria || cuadCategoria) return false;
+  decir(nombre + ' ya va para allá');
+  return true;
+};
+
 /* ---------- Mantener pantalla encendida ---------- */
 let wakeLock = null, solicitandoPantalla = false;
 async function pedirPantallaEncendida() {
@@ -836,9 +899,42 @@ if ('serviceWorker' in navigator) {
 }
 
 /* Ajustes rápidos por URL para probar: ?cat=2000&op=4000 */
-if (q.get('cat')) CONFIG.msPorCategoria = +q.get('cat');
-if (q.get('op'))  CONFIG.msPorOpcion   = +q.get('op');
+if (Number(q.get('cat')) >= 1000 && Number(q.get('cat')) <= 5000) CONFIG.msPorCategoria = Number(q.get('cat'));
+if (Number(q.get('op')) >= 1000 && Number(q.get('op')) <= 5000) CONFIG.msPorOpcion = Number(q.get('op'));
 
+// Se conserva una copia de fábrica que nunca se modifica al descargar una versión.
+const factorySettings = { ...CONFIG };
+const factoryGroups = new Map([
+  ...CATEGORIAS.map(c => [c.opciones[0].kind.split('.')[0], structuredClone(c)]),
+  ['other', { ...structuredClone(OTRA_COSA), opciones: [structuredClone(OTRA_COSA)] }],
+  ['say', structuredClone(QUIERO_DECIR)],
+]);
+window.VoiceConfig?.attach({
+  isIdle: () => !document.hidden && !mensaje && atendida.hidden && !presionando &&
+    Date.now() - ultimoToque > 1500 && Date.now() >= finPitidos &&
+    !speechSynthesis.speaking && !speechSynthesis.pending && timer === null &&
+    !pul.cuenta && !pul.pendiente && !pul.categoria && !cuadCategoria,
+  apply(config) {
+    Object.assign(CONFIG, factorySettings, config?.settings || {});
+    // Los parámetros explícitos de los accesos directos de prueba tienen prioridad.
+    for (const [param,key] of [['cat','msPorCategoria'],['op','msPorOpcion']]) {
+      const value = Number(q.get(param));
+      if (q.has(param) && Number.isFinite(value) && value >= 1000 && value <= 5000) CONFIG[key] = value;
+    }
+    NIVEL_RAIZ = config ? config.categories.map(c => {
+      const source = factoryGroups.get(c.id);
+      const options = c.options.map(o => {
+        const original = source.opciones.find(item => item.kind === o.kind);
+        return { ...original, palabra: o.label, frase: o.phrase,
+          ...(original.inicial && o.label !== original.palabra ? { inicial: Array.from(o.label)[0].toUpperCase() } : {}) };
+      });
+      return c.id === 'other' ? options[0] : { ...source, opciones: options };
+    }).concat(CORREGIR) : [...ATAJOS, ...CATEGORIAS, OTRA_COSA, QUIERO_DECIR, CORREGIR];
+    modo.detener();
+    MODO = elegirModo(); modo = { barrido, pulsaciones, cuadricula }[MODO];
+    cargarVoz(); modo.inicio();
+  },
+});
 modo.inicio();   // pantalla inicial del modo elegido
 </script>
 </body>
