@@ -40,15 +40,32 @@ Ayuda se comparte con los destinatarios seleccionados y conserva prioridad duran
 el silencio nocturno si llega a tiempo. Para cada persona se pueden habilitar
 Necesito, Me siento, Personas, Quiero, Otra cosa y Quiero decir. El teléfono
 consulta las categorías habilitadas antes de enviar el identificador de una
-opción. Sin conexión las frases se reproducen localmente y no se reenvían.
-Volver y Me equivoqué no se transmiten a TataCare. Telegram es independiente.
-La alarma local funciona incluso sin vínculo o sin internet.
+opción. La alarma, la voz local y Telegram son independientes de las respuestas.
 
-Voz reintenta hasta 100 avisos de Ayuda pendientes al volver a abrir, recuperar conexión o cada
-30 segundos mientras la app sigue activa. TataCare rechaza eventos con más de 24 horas.
-Tras dos minutos el aviso se clasifica como retrasado. El propietario puede revocar el
-dispositivo desde la ficha. Para cambiar de ficha, desconectar desde la pantalla de
-vinculación con internet. Los pendientes no se trasladan al nuevo vínculo.
+### Seguimiento de solicitudes
+
+En **TataCare → Más → TataCare Voz** los destinatarios de cada solicitud pueden
+pulsar **Voy yo** y **Atendido**. También se puede marcar la atención directamente.
+Los mensajes sociales como «Gracias» aparecen en la actividad. «Quiero compañía»
+sí se muestra como solicitud. Los avisos anteriores al cambio quedan en el historial.
+
+El teléfono de origen consulta las respuestas recientes mientras está visible.
+Al recibir «Voy yo» puede decir el nombre de pila una vez, durante los primeros
+dos minutos y cuando el tablero esté libre. El propietario puede desmarcar
+**Anunciar respuestas en voz alta** en cada dispositivo vinculado. La familia
+puede seguir respondiendo con esa opción desactivada.
+
+**Me equivoqué** corrige la última elección de la sesión sin cancelar Ayuda.
+**Ayuda atendida** registra la atención en el propio teléfono. Una respuesta
+remota no apaga la alarma local ni permite controlar el teléfono.
+
+Sin red, Voz conserva en el dispositivo los identificadores pendientes hasta
+24 horas. Reintenta con espera creciente, al abrir o recuperar conexión.
+Comprueba las categorías antes de compartir, da prioridad a Ayuda y descarta
+pendientes de vínculos retirados. Los avisos de más de dos minutos se marcan
+como retrasados. La ficha muestra los pendientes de las últimas 24 horas
+y el historial de siete días. Para cambiar de ficha, desconectar desde la
+pantalla de vinculación con internet.
 
 Para pruebas locales, servir solo los recursos públicos de Voz en `http://127.0.0.1:55742`,
 TataCare en `http://127.0.0.1:55743` y configurar `VOICE_ORIGIN` en TataCare con el origen

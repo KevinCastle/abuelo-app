@@ -580,6 +580,7 @@ atendida.addEventListener('click', () => {
   atendida.hidden = true;
   clearTimeout(timerFrase);
   speechSynthesis.cancel();
+  window.VoiceSync?.ack?.();
   ultimaAyudaAviso = 0;
   encolar('✅ Ayuda marcada como atendida en el teléfono', true, true);
   bloqueadoHasta = 0;
@@ -597,6 +598,7 @@ function elegir(op, ruta = '') {
   avisar(op, ruta);
   bloqueadoHasta = Date.now() + 4000;            // evita que un toque extra cambie el mensaje
   clearTimeout(timerReposo);
+  if (op.alarma && window.VoiceSync?.device?.()) atendida.hidden = false;
   if (op.alarma && CONFIG.repetirAyuda) {
     atendida.hidden = false;
     clearInterval(repeticionAyuda);
@@ -607,7 +609,7 @@ function elegir(op, ruta = '') {
     }, 15000);
     return;
   }
-  timerReposo = setTimeout(() => { if (mensaje) { mensaje = false; modo.inicio(); } }, 8000);
+  timerReposo = setTimeout(() => { if (mensaje) { atendida.hidden = true; mensaje = false; modo.inicio(); } }, 8000);
 }
 let timerReposo = null, timerFrase = null;
 
@@ -663,6 +665,7 @@ function avisar(op, ruta) {
     window.VoiceSync?.help();
     encolar('🔔 AYUDA: pidió que vengan', false, true);
   } else if (op === CORREGIR) {
+    window.VoiceSync?.correct?.();
     encolar(ultimoMensaje ? '↩️ Me equivoqué al decir “' + ultimoMensaje + '”' : '↩️ Me equivoqué', CONFIG.avisosSilenciosos, false);
     ultimoMensaje = '';
   } else {
@@ -849,6 +852,15 @@ if (window.ResizeObserver) new ResizeObserver(() => {
     requestAnimationFrame(ajustarPalabra);
   }
 }).observe(vincularTataCare);
+
+// Se vuelve a consultar el estado si el tablero está ocupado. Nunca cancelar la voz del usuario.
+window.announceVoiceResponse = nombre => {
+  if (document.hidden || mensaje || !atendida.hidden || presionando || Date.now() < finPitidos ||
+      speechSynthesis.speaking || speechSynthesis.pending || timer !== null ||
+      pul.cuenta || pul.pendiente || pul.categoria || cuadCategoria) return false;
+  decir(nombre + ' ya va para allá');
+  return true;
+};
 
 /* ---------- Mantener pantalla encendida ---------- */
 let wakeLock = null, solicitandoPantalla = false;

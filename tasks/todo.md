@@ -69,3 +69,11 @@ Publicado en voz.tatacare.app y tatacare.app. 90 pruebas del servidor, tipos y 3
 
 Publicado en tatacare.app y voz.tatacare.app. Esquema verificado en desarrollo y producción, cero categorías seleccionadas inicialmente. Pruebas de TataCare (92), Voz (6), tipos y compilación correctos. Catálogo de 26 frases verificado. Chromium con cuentas ficticias a 320, 390 y 1440 px, audiencia separada en Turno y Resumen, Ayuda compartida y baja de categoría verificadas. Origen y credencial verificados en HTTPS. No se enviaron push reales a la familia. Despliegue manual sin commit.
 - [ ] Confirmar recepción push real al activar categorías en los dispositivos.
+
+## Fase 3 · Solicitudes y respuestas
+- [x] Sincronizar selecciones autorizadas con IDs estables y reintentos. Corregir solo la elección anterior del mismo vínculo y preservar Ayuda.
+- [x] Consultar respuestas recientes del mismo teléfono en primer plano sin interrumpir la comunicación local.
+- [x] Verificar pruebas, dos reconexiones, tres modos, rotación y pérdida del vínculo con datos ficticios.
+
+10 pruebas de Voz. Verificados los tres modos, la rotación y el anuncio simulado en Chromium. En producción se compararon tablero, vinculación, sincronización y worker con la versión local. En desarrollo, con cuentas ficticias, Agua sin red llegó una vez tras dos reconexiones. Turno y Resumen vieron al mismo ganador de «Voy yo». Se verificaron la atención, la corrección, el silencio por dispositivo y la exclusión de una cuenta sin destinatario. Publicado para la ficha piloto.
+- [ ] Confirmar audio y entrega de push en teléfonos físicos.

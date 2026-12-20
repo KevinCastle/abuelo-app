@@ -12,7 +12,7 @@
   const read = () => {
     try { return JSON.parse(localStorage.getItem(key)); } catch { return null; }
   };
-  let sending = false;
+
   async function post(route, body, token) {
     if (!server) throw new Error('La vinculación no está disponible en este dominio.');
     const headers = { 'Content-Type': 'application/json' };
@@ -57,60 +57,164 @@
     if (read()?.token === link.token) localStorage.removeItem(key);
   }
 
-  async function flush() {
-    if (sending || !navigator.onLine) return;
-    sending = true;
+  const day = 86400000, fresh = 120000;
+  const save = link => localStorage.setItem(key, JSON.stringify(link));
+  const urgent = event => event.kind === 'help' || event.kind === 'local_ack';
+  const queue = () => ({ busy: false, wait: 0, retryAt: 0 });
+  const normal = queue(), priority = queue();
+  let previous = null, lastHelp = null;
+  let polling = false, pollAt = 0, pollDelay = 3000;
+
+  function prune(link) {
+    const before = link.pending.length + (link.watch?.length || 0);
+    const now = Date.now();
+    link.pending = link.pending.filter(e => now - Date.parse(e.occurredAt) < day);
+    link.watch = (link.watch || []).filter(e => now - Date.parse(e.occurredAt) < fresh);
+    if (before !== link.pending.length + link.watch.length) save(link);
+  }
+
+  function enqueue(kind, target) {
+    try {
+      const link = read();
+      if (!link || (target && target.token !== link.token)) return;
+      prune(link);
+      const event = { kind, eventId: crypto.randomUUID(), occurredAt: new Date().toISOString() };
+      if (target) {
+        if (Date.now() - Date.parse(target.occurredAt) >= day) return;
+        event.targetEventId = target.eventId;
+        link.watch = link.watch.filter(e => e.eventId !== target.eventId);
+        const original = link.pending.find(e => e.eventId === target.eventId);
+        if (original) original.skipWatch = true;
+        // Al reconectar, el servidor conoce la corrección antes de notificar el original.
+        link.pending.unshift(event);
+      } else {
+        event.catalogVersion = 1;
+        const ref = { token: link.token, eventId: event.eventId, occurredAt: event.occurredAt };
+        if (kind === 'help') { lastHelp = ref; previous = null; }
+        else previous = ref;
+        link.pending.push(event);
+      }
+      save(link);
+      return flush(urgent(event) ? priority : normal, link.token, urgent(event));
+    } catch { /* La alarma y el habla locales funcionan sin almacenamiento. */ }
+  }
+
+  function currentLink(token, response) {
+    const current = read();
+    if (current?.token !== token) return null;
+    if (response.status !== 401) return current;
+    localStorage.removeItem(key);
+    return null;
+  }
+
+  async function flush(lane, token, force = false) {
+    if (lane.busy || !navigator.onLine || (!force && lane.retryAt > Date.now())) return;
+    lane.busy = true;
     try {
       for (;;) {
         const link = read();
-        const event = link?.pending[0];
+        if (!link || link.token !== token || !navigator.onLine) return;
+        prune(link);
+        const next = state => state.pending.find(item => urgent(item) === (lane === priority));
+        const event = next(link);
         if (!event) return;
-        const response = await post('events', event, link.token);
-        // Una respuesta tardía nunca modifica un vínculo nuevo.
-        const current = read();
-        if (current?.token !== link.token) return;
-        if (response.status === 401) { localStorage.removeItem(key); return; }
-        if (!response.ok && ![400, 409, 422].includes(response.status)) return;
-        current.pending = current.pending.filter(item => item.eventId !== event.eventId);
-        localStorage.setItem(key, JSON.stringify(current));
+        let allowed = true;
+        if (!urgent(event) && !event.targetEventId) {
+          const check = await post('categories', {}, token);
+          if (!currentLink(token, check)) return;
+          if (!check.ok) throw new Error();
+          const { categories } = await check.json();
+          const current = read();
+          if (current?.token !== token) return;
+          if (next(current)?.eventId !== event.eventId) continue;
+          if (!Array.isArray(categories)) throw new Error();
+          allowed = categories.includes(event.kind.split('.')[0]);
+        }
+        const { skipWatch, ...payload } = event;
+        const response = allowed ? await post('events', payload, token) : { status: 204, ok: true };
+        const current = currentLink(token, response);
+        if (!current) return;
+        if (!response.ok && ![400, 409, 422].includes(response.status)) throw new Error();
+        if ((!response.ok || response.status === 204) && previous?.eventId === event.eventId) previous = null;
+        current.pending = current.pending.filter(item => item.eventId !== event.eventId &&
+          (response.ok || item.eventId !== event.targetEventId));
+        if (response.ok && response.status !== 204 && !event.targetEventId && !skipWatch &&
+            !current.pending.some(item => item.targetEventId === event.eventId) &&
+            Date.now() - Date.parse(event.occurredAt) < fresh) {
+          const ref = { eventId: event.eventId, occurredAt: event.occurredAt };
+          current.watch = [ref, ...(current.watch || []).filter(item => item.eventId !== ref.eventId)].slice(0, 20);
+          pollDelay = 3000;
+          pollAt = Date.now() + pollDelay;
+        }
+        save(current);
+        lane.wait = lane.retryAt = 0;
       }
-    } catch { /* El evento conserva su ID para el siguiente intento. */ }
-    finally { sending = false; }
+    } catch {
+      lane.wait = Math.min(60000, (lane.wait || 1500) * 2);
+      lane.retryAt = Date.now() + lane.wait;
+    } finally { lane.busy = false; }
   }
 
-  // Las frases requieren permiso vigente. No se guardan ni se reintentan como Ayuda.
-  async function phrase(kind) {
+  async function checkResponses() {
     const link = read();
-    if (!link || !navigator.onLine || !/^[a-z]+\.[a-z0-9]+$/.test(kind)) return;
+    if (polling || !link?.watch?.length || !navigator.onLine || Date.now() < pollAt ||
+        !window.announceVoiceResponse || document.hidden) return;
+    polling = true;
     try {
-      const occurredAt = new Date().toISOString();
-      const response = await post('categories', {}, link.token);
-      if (!response.ok) {
-        if (response.status === 401 && read()?.token === link.token) localStorage.removeItem(key);
-        return;
-      }
-      const { categories } = await response.json();
-      if (!Array.isArray(categories) || !categories.includes(kind.split('.')[0])) return;
-      if (read()?.token !== link.token || !navigator.onLine) return;
-      const result = await post('events', { kind, eventId: crypto.randomUUID(), occurredAt }, link.token);
-      if (result.status === 401 && read()?.token === link.token) localStorage.removeItem(key);
-    } catch { /* Sin autorización confirmada no se vuelve a enviar la selección. */ }
+      const eventIds = link.watch.map(item => item.eventId);
+      const response = await post('status', { eventIds }, link.token);
+      if (!currentLink(link.token, response) || !response.ok) return;
+      const { speak, events } = await response.json();
+      const current = read();
+      if (current?.token !== link.token || document.hidden || !Array.isArray(events)) return;
+      let busy = false;
+      current.watch = current.watch.filter(item => {
+        if (Date.now() - Date.parse(item.occurredAt) >= fresh) return false;
+        const answer = events.find(e => e.eventId === item.eventId);
+        if (!answer || answer.status === 'pending') return true;
+        if (answer.status !== 'claimed' || speak !== true || !(Math.abs(Date.now() - Date.parse(answer.claimedAt)) < fresh)) return false;
+        const name = typeof answer.name === 'string' && answer.name.trim().split(/\s+/)[0];
+        if (!name) return false;
+        if (busy || !window.announceVoiceResponse(name)) { busy = true; return true; }
+        busy = true;
+        return false;
+      });
+      save(current);
+      if (busy) pollDelay = 3000;
+    } catch { /* Nunca anunciar una respuesta sin comprobar su vigencia. */ }
+    finally {
+      polling = false;
+      pollAt = Date.now() + pollDelay;
+      pollDelay = Math.min(20000, pollDelay * 2);
+    }
   }
 
-  function help() {
-    try {
-      const link = read();
-      if (!link) return;
-      const event = { kind: 'help', eventId: crypto.randomUUID(), occurredAt: new Date().toISOString() };
-      link.pending = [event, ...link.pending].slice(0, 100);
-      localStorage.setItem(key, JSON.stringify(link));
-      void flush();
-    } catch { /* La alarma local y Telegram no dependen de este canal. */ }
+  function resume(force = false) {
+    const link = read();
+    if (!link) return;
+    try { prune(link); } catch { return; }
+    if (!navigator.onLine || (!link.pending.length && !link.watch.length)) return;
+    return Promise.all([flush(priority, link.token, force), flush(normal, link.token, force), checkResponses()]);
   }
 
-  window.VoiceSync = { device, pair, disconnect, help, phrase };
-  addEventListener('online', flush);
-  addEventListener('pageshow', flush);
-  setInterval(flush, 30000);
-  void flush();
+  window.VoiceSync = {
+    device, pair, disconnect,
+    help: () => enqueue('help'),
+    phrase: kind => /^[a-z]+\.[a-z0-9]+$/.test(kind) ? enqueue(kind) : undefined,
+    correct() {
+      const target = previous;
+      previous = null;
+      if (target) return enqueue('correction', target);
+    },
+    ack() {
+      const target = lastHelp;
+      lastHelp = null;
+      if (target) return enqueue('local_ack', target);
+    },
+  };
+  addEventListener('online', () => resume(true));
+  addEventListener('pageshow', () => resume(true));
+  addEventListener('visibilitychange', () => { if (!document.hidden) void resume(); });
+  setInterval(() => { if (!document.hidden) void resume(); }, 2000);
+  void resume();
 })();
